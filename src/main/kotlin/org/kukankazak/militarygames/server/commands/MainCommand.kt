@@ -1,13 +1,13 @@
 package org.kukankazak.militarygames.server.commands
 
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.context.CommandContext
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
-import org.kukankazak.militarygames.common.GameTeam
+import org.kukankazak.militarygames.common.TeamSide
+import org.kukankazak.militarygames.server.ServerMod
 
 object MainCommand {
   fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
@@ -16,9 +16,9 @@ object MainCommand {
         .then(Commands.literal("set_player_team")
           .then(Commands.argument("player", EntityArgument.player())
             .then(Commands.literal("offense")
-              .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), GameTeam.OFFENSE) })
+              .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), TeamSide.OFFENSE) })
             .then(Commands.literal("defense")
-              .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), GameTeam.DEFENSE) })
+              .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), TeamSide.DEFENSE) })
           )
         )
         .then(Commands.literal("start_game").executes { startGame(it.source) })
@@ -26,8 +26,18 @@ object MainCommand {
     dispatcher.register(cmd)
   }
 
-  private fun setPlayerTeam(source: CommandSourceStack, player: ServerPlayer, team: GameTeam): Int {
-    source.sendSuccess({ Component.literal(String.format("Team: %s", team)) }, true)
+  private fun setPlayerTeam(source: CommandSourceStack, player: ServerPlayer, teamSide: TeamSide): Int {
+    val server = source.server
+    val scoreboard = server.scoreboard
+
+    val game = ServerMod.theGame ?: TODO()
+    val team = game.getTeamBySide(teamSide)
+
+    scoreboard.addPlayerToTeam(player.scoreboardName, team.getVanillaTeam())
+
+    source.sendSuccess({
+      Component.literal(String.format("Successfully added %s to the team %s", player.scoreboardName, team.displayName))
+    }, true)
     return 0
   }
 

@@ -1,0 +1,69 @@
+package org.kukankazak.militarygames.server.gamemode
+
+import net.minecraft.ChatFormatting
+import net.minecraft.network.chat.Component
+import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.scores.PlayerTeam
+import org.kukankazak.militarygames.common.*
+
+class TeamState(
+  private val server: MinecraftServer,
+
+  //
+  // What team is it
+  //
+  val teamSide: TeamSide,
+
+  //
+  // Human name of the team
+  //
+  val displayName: String,
+
+  //
+  // Color of the team
+  //
+  val color: ChatFormatting
+) {
+  var money: Long = INITIAL_TEAM_BUDGET
+  var income: Long = INITIAL_TEAM_INCOME
+
+  var victoryPoints: Int = TOTAL_VICTORY_POINTS / 2
+
+  private var ticksBeforeNextPayout: Int = TEAM_INCOME_INTERVAL
+
+  fun getId(): String {
+    return this.teamSide.teamId
+  }
+
+  fun initializeVanillaTeam() {
+    val scoreboard = this.server.scoreboard
+
+    val team = scoreboard.addPlayerTeam(this.teamSide.teamId)
+    team.displayName = Component.literal(this.displayName).withStyle(this.color)
+  }
+
+  fun getVanillaTeam(): PlayerTeam {
+    val scoreboard = this.server.scoreboard
+    val playerTeam = scoreboard.getPlayerTeam(this.getId())
+    return playerTeam ?: throw IllegalStateException("Team was deleted by some op?")
+  }
+
+  fun getPlayers(): Collection<ServerPlayer> {
+    val vanillaTeam = this.getVanillaTeam()
+
+    val result = ArrayList<ServerPlayer>()
+    for (playerName in vanillaTeam.players) {
+      val player = this.server.playerList.getPlayerByName(playerName) ?: continue
+      result.add(player)
+    }
+
+    return result
+  }
+
+  fun isPlayerInTeam(player: ServerPlayer): Boolean {
+    val scoreboard = this.server.scoreboard
+    val playersTeam = scoreboard.getPlayersTeam(player.scoreboardName)
+    return playersTeam == this.getVanillaTeam()
+  }
+}
