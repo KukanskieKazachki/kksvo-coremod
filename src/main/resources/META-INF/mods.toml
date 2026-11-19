@@ -6,11 +6,10 @@ license="${mod_license}"
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
-displayName="KK SVO Core mod"
+displayName="Kukanskie Kazachki Military Games"
 authors="${mod_authors}"
 
-description='''really cool description
-and there's another line!'''
+description='''This mod controls the flow of military games by kukankazak.org'''
 
 [[dependencies.${mod_id}]]
     modId="forge"

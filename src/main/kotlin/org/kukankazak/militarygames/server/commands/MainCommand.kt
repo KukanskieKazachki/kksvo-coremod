@@ -1,0 +1,38 @@
+package org.kukankazak.militarygames.server.commands
+
+import com.mojang.brigadier.CommandDispatcher
+import com.mojang.brigadier.context.CommandContext
+import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.Commands
+import net.minecraft.commands.arguments.EntityArgument
+import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerPlayer
+import org.kukankazak.militarygames.common.GameTeam
+
+object MainCommand {
+  fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
+    val cmd =
+      Commands.literal("kkmg")
+        .then(Commands.literal("set_player_team")
+          .then(Commands.argument("player", EntityArgument.player())
+            .then(Commands.literal("offense")
+              .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), GameTeam.OFFENSE) })
+            .then(Commands.literal("defense")
+              .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), GameTeam.DEFENSE) })
+          )
+        )
+        .then(Commands.literal("start_game").executes { startGame(it.source) })
+
+    dispatcher.register(cmd)
+  }
+
+  private fun setPlayerTeam(source: CommandSourceStack, player: ServerPlayer, team: GameTeam): Int {
+    source.sendSuccess({ Component.literal(String.format("Team: %s", team)) }, true)
+    return 0
+  }
+
+  private fun startGame(source: CommandSourceStack): Int {
+    source.sendSuccess({ Component.literal("Hello, world!") }, true)
+    return 0
+  }
+}
