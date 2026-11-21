@@ -1,6 +1,8 @@
 {
-  "militarygames.income_stages.1":  "",
+  "militarygames.income_stages.1": "",
   "militarygames.income_stages.2": "",
-  "militarygames.income_stages.3":  "",
-  "militarygames.income_stages.4": ""
+  "militarygames.income_stages.3": "",
+  "militarygames.income_stages.4": "",
+  "militarygames.leaving_map_zone": "You're leaving the map zone",
+  "militarygames.inside_capture_zone": "You're inside the capturing zone"
 }

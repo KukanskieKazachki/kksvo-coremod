@@ -26,15 +26,6 @@ class CombinationZone : Zone {
   }
 
   override fun findClosestPointInZone(x: Double, y: Double, z: Double): Vector3d {
-    var closest = Vector3d(Double.POSITIVE_INFINITY)
-
-    for (zone in zones) {
-      val point = zone.findClosestPointInZone(x, y, z)
-
-      if (point.distanceSquared(x, y, z) < closest.distanceSquared(x, y, z))
-        closest = point
-    }
-
-    return closest
+    TODO()
   }
 }

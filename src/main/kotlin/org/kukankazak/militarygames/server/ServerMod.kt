@@ -1,14 +1,22 @@
 package org.kukankazak.militarygames.server
 
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.phys.Vec3
 import net.minecraftforge.event.RegisterCommandsEvent
 import net.minecraftforge.event.TickEvent
+import net.minecraftforge.event.entity.living.LivingDeathEvent
+import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.server.ServerStartingEvent
 import net.minecraftforge.event.server.ServerStoppingEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
+import net.minecraftforge.fml.LogicalSide
 import net.minecraftforge.fml.common.Mod
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.server.commands.MainCommand
 import org.kukankazak.militarygames.server.gamemode.Game
+import org.kukankazak.militarygames.server.gamemode.TempPlayerData
+import org.kukankazak.militarygames.server.gamemode.TempPlayerDataController
+import java.util.UUID
 
 @Mod.EventBusSubscriber(
   modid = TheMod.MOD_ID,
@@ -16,6 +24,8 @@ import org.kukankazak.militarygames.server.gamemode.Game
 )
 object ServerMod {
   var theGame: Game? = null
+
+  private val previousPlayerPositions = mutableMapOf<UUID, Vec3>()
 
   @SubscribeEvent
   fun onServerStarting(event: ServerStartingEvent) {
@@ -47,5 +57,41 @@ object ServerMod {
       return
 
     this.theGame?.tick()
+  }
+
+  @SubscribeEvent
+  fun onPlayerTick(event: TickEvent.PlayerTickEvent) {
+    if (event.phase != TickEvent.Phase.END)
+      return
+
+    if (event.side != LogicalSide.SERVER)
+      return
+
+    val player = event.player as? ServerPlayer ?: return
+    val currentPosition = player.position()
+
+    val previousPosition = previousPlayerPositions.put(
+      player.uuid,
+      currentPosition
+    ) ?: return
+
+    // Ignore minimal coordinate changes.
+    if (previousPosition.distanceToSqr(currentPosition) < 1.0E-8)
+      return
+
+    theGame?.onPlayerMoved(player, previousPosition, currentPosition)
+  }
+
+  @SubscribeEvent
+  fun onLivingDeath(event: LivingDeathEvent) {
+    val entity = event.entity
+    if (entity is ServerPlayer) {
+      this.theGame?.processPlayerDeath(entity)
+    }
+  }
+
+  @SubscribeEvent
+  fun onPlayerLogOut(event: PlayerEvent.PlayerLoggedOutEvent) {
+    TempPlayerDataController.onPlayerDisconnect(event.entity)
   }
 }

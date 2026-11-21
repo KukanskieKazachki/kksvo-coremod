@@ -42,6 +42,7 @@ object MainCommand {
   }
 
   private fun startGame(source: CommandSourceStack): Int {
+    ServerMod.theGame?.startGame()
     source.sendSuccess({ Component.literal("Hello, world!") }, true)
     return 0
   }
