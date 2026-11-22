@@ -25,7 +25,7 @@ class CombinationZone : Zone {
     return false
   }
 
-  override fun findClosestPointInZone(x: Double, y: Double, z: Double): Vector3d {
+  override fun findClosestBorderPoint(x: Double, y: Double, z: Double): Vector3d {
     TODO()
   }
 }

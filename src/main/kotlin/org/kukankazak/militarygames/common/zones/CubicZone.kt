@@ -30,11 +30,33 @@ class CubicZone : Zone {
       this.beginZ <= z && z <= this.endZ
   }
 
-  override fun findClosestPointInZone(x: Double, y: Double, z: Double): Vector3d {
-    return Vector3d(
-      min(max(x, this.beginX), this.endX),
-      min(max(y, this.beginY), this.endY),
-      min(max(z, this.beginZ), this.endZ)
+  override fun findClosestBorderPoint(x: Double, y: Double, z: Double): Vector3d {
+    val closestX = x.coerceIn(beginX, endX)
+    val closestY = y.coerceIn(beginY, endY)
+    val closestZ = z.coerceIn(beginZ, endZ)
+
+    // If the point is outside, clamping gives the closest border point.
+    if (closestX != x || closestY != y || closestZ != z) {
+      return Vector3d(closestX, closestY, closestZ)
+    }
+
+    // The point is inside. Find its closest face.
+    val distances = doubleArrayOf(
+      x - beginX,
+      endX - x,
+      y - beginY,
+      endY - y,
+      z - beginZ,
+      endZ - z
     )
+
+    return when (distances.indices.minBy { distances[it] }) {
+      0 -> Vector3d(beginX, y, z)
+      1 -> Vector3d(endX, y, z)
+      2 -> Vector3d(x, beginY, z)
+      3 -> Vector3d(x, endY, z)
+      4 -> Vector3d(x, y, beginZ)
+      else -> Vector3d(x, y, endZ)
+    }
   }
 }

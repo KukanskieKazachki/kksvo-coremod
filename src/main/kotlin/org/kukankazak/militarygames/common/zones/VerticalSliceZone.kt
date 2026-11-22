@@ -14,17 +14,11 @@ class VerticalSliceZone(
       this.underlyingZone.isPointInZone(x, y, z)
   }
 
-  override fun findClosestPointInZone(
+  override fun findClosestBorderPoint(
     x: Double,
     y: Double,
     z: Double
   ): Vector3d {
-    val point = this.underlyingZone.findClosestPointInZone(x, y, z)
-
-    return Vector3d(
-      point.x,
-      max(min(point.y, this.beginY), this.endY),
-      point.z
-    )
+    TODO()
   }
 }

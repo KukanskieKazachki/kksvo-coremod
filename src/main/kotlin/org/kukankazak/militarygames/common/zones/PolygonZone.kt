@@ -74,7 +74,7 @@ class PolygonZone : Zone {
     return inside
   }
 
-  override fun findClosestPointInZone(x: Double, y: Double, z: Double): Vector3d {
+  override fun findClosestBorderPoint(x: Double, y: Double, z: Double): Vector3d {
     // Y is ignored
 
     // The point itself is already the closest point.

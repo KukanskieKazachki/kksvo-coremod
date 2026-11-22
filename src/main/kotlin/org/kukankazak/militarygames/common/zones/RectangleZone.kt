@@ -27,11 +27,28 @@ class RectangleZone : Zone {
       this.beginZ <= z && z <= this.endZ
   }
 
-  override fun findClosestPointInZone(x: Double, y: Double, z: Double): Vector3d {
-    return Vector3d(
-      min(max(x, this.beginX), this.endX),
-      y,
-      min(max(z, this.beginZ), this.endZ)
+  override fun findClosestBorderPoint(x: Double, y: Double, z: Double): Vector3d {
+    val closestX = x.coerceIn(beginX, endX)
+    val closestZ = z.coerceIn(beginZ, endZ)
+
+    // Outside the rectangle: clamp to its closest edge or corner.
+    if (closestX != x || closestZ != z) {
+      return Vector3d(closestX, y, closestZ)
+    }
+
+    // Inside the rectangle: find the nearest of its four sides.
+    val distances = doubleArrayOf(
+      x - beginX,
+      endX - x,
+      z - beginZ,
+      endZ - z
     )
+
+    return when (distances.indices.minBy { distances[it] }) {
+      0 -> Vector3d(beginX, y, z)
+      1 -> Vector3d(endX, y, z)
+      2 -> Vector3d(x, y, beginZ)
+      else -> Vector3d(x, y, endZ)
+    }
   }
 }

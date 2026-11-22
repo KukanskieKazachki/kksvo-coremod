@@ -7,16 +7,23 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec3
 import org.joml.Vector3d
 import org.kukankazak.militarygames.TheMod
+import org.kukankazak.militarygames.common.BEING_ON_CONTROL_POINT_REWARD
+import org.kukankazak.militarygames.common.BEING_ON_CONTROL_POINT_REWARD_INTERVAL
 import org.kukankazak.militarygames.common.PLAYER_KILL_REWARD
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.zones.CombinationZone
 import org.kukankazak.militarygames.common.zones.CubicZone
 import org.kukankazak.militarygames.common.zones.PolygonZone
+import org.kukankazak.militarygames.common.zones.RectangleZone
 import org.kukankazak.militarygames.common.zones.VerticalSliceZone
 import org.kukankazak.militarygames.common.zones.Zone
+import org.kukankazak.militarygames.network.NetworkController
+import kotlin.math.atan2
+import kotlin.math.sqrt
 
 //
 // This class represent the game and its state
@@ -33,6 +40,8 @@ class Game {
 
   private val gameMapZone: Zone
   private val capturePointZone: Zone
+  private val teamOffenseBaseZone: Zone
+  private val teamDefenseBaseZone: Zone
 
   constructor(server: MinecraftServer) {
     this.server = server
@@ -187,7 +196,7 @@ class Game {
           Vector3d(1159.0, 300.0, -1374.0),
           Vector3d(1204.0, 300.0, -1374.0)
         )),
-        38.0, 414.0
+        38.0, 228.0
       ),
       CubicZone(
         947.0, 6.0, -1559.0,
@@ -198,6 +207,9 @@ class Game {
         1136.0, 39.0, -1468.0
       )
     ))
+
+    this.teamOffenseBaseZone = RectangleZone(200.0, -1080.0, 1400.0, -450.0)
+    this.teamDefenseBaseZone = RectangleZone(900.0, -2350.0, 1400.0, -1900.0)
   }
 
   fun startGame() {
@@ -219,6 +231,17 @@ class Game {
     val sender = this.getTeamBySide(receiver.teamSide.getOpposite())
     receiver.victoryPoints += points
     sender.victoryPoints -= points
+  }
+
+  fun getPlayersTeam(player: Player): TeamState? {
+    val vanillaTeam = this.server.scoreboard.getPlayersTeam(player.scoreboardName)
+
+    if (vanillaTeam == this.teamOffense.getVanillaTeam())
+      return this.teamOffense
+    if (vanillaTeam == this.teamDefense.getVanillaTeam())
+      return this.teamDefense
+
+    return null
   }
 
   fun updateVictoryStatusBar() {
@@ -264,46 +287,198 @@ class Game {
       val playerData = TempPlayerDataController.getPlayerData(player)
 
       if (playerData.isInsideCapturePoint) {
-        if (playerData.ticksUntilNextCaptureMsg <= 0) {
-          player.connection.send(ClientboundSetActionBarTextPacket(Component.translatable("militarygames.inside_capture_zone")))
-          playerData.ticksUntilNextCaptureMsg = 10
+        if (playerData.ticksUntilNextCaptureReward <= 0) {
+          playerData.ticksUntilNextCaptureReward = BEING_ON_CONTROL_POINT_REWARD_INTERVAL
+
+          val playersTeam = this.getPlayersTeam(player)
+          if (playersTeam != null) {
+            this.giveVictoryPoints(playersTeam, BEING_ON_CONTROL_POINT_REWARD)
+          }
         }
         else {
-          --playerData.ticksUntilNextCaptureMsg
+          --playerData.ticksUntilNextCaptureReward
         }
       }
     }
   }
 
   private fun checkPlayerForMapBounds(player: ServerPlayer) {
-    // Get the entity the player is riding, regardless of which seat they're in.
+    val playerPosition = player.position()
     val vehicle = player.vehicle
 
-    // Move the vehicle if mounted; otherwise, move the player.
-    val entityToMove = vehicle ?: player
+    if (vehicle != null) {
+      //
+      // Player is inside a vehicle.
+      // Apply a bounce instead of teleporting.
+      //
 
-    // Check the vehicle's position rather than the passenger's seat position.
-    val position = vehicle?.position() ?: player.position()
+      val position = vehicle.position()
 
-    if (!this.gameMapZone.isPointInZone(position.x, position.y, position.z)) {
-      val pushDistance = if (vehicle != null) 3.0 else 0.5
+      if (this.gameMapZone.isPointInZone(position.x, position.y, position.z)) {
+        return
+      }
 
-      val destination = this.gameMapZone.findClosestPointPushedInside(
+      val destination = this.gameMapZone.findClosestPointInside(
         position.x,
         position.y,
         position.z,
-        pushDistance
+        3.0
       )
 
-      entityToMove.teleportTo(
+      // Calculate the inward direction from the border.
+      val inwardX = destination.x - position.x
+      val inwardZ = destination.z - position.z
+
+      val inwardLengthSquared = inwardX * inwardX + inwardZ * inwardZ
+
+      // Normalize the inward direction.
+      val inverseLength = 1.0 / sqrt(inwardLengthSquared)
+      val normalX = inwardX * inverseLength
+      val normalZ = inwardZ * inverseLength
+
+      // Check whether the vehicle is actually moving out of the zone.
+      val velocity = vehicle.deltaMovement
+      val velocityTowardsInterior = velocity.x * normalX + velocity.z * normalZ
+
+      // Prevent repeatedly reversing the velocity while the vehicle
+      // is still outside the boundary or when multiple passengers
+      // trigger this callback during the same tick.
+      if (velocityTowardsInterior >= 0.0) {
+        return
+      }
+
+      //
+      // Rotate the vehicle to face the interior.
+      //
+
+      // Minecraft yaw: 0 = south (+Z), 90 = west (-X).
+      val yaw = Math.toDegrees(atan2(-normalX, normalZ)).toFloat()
+
+      vehicle.setYRot(yaw)
+      vehicle.yRotO = yaw
+
+      //
+      // Reverse the entire velocity vector.
+      // Its magnitude remains unchanged.
+      //
+
+      vehicle.deltaMovement = velocity.scale(-5.0)
+
+      // Make sure the velocity update is synchronized with clients.
+      vehicle.hurtMarked = true
+
+      return
+    }
+
+    //
+    // Player is on foot.
+    //
+
+    if (!this.gameMapZone.isPointInZone(playerPosition.x, playerPosition.y, playerPosition.z)) {
+      val destination = this.gameMapZone.findClosestPointInside(
+        playerPosition.x,
+        playerPosition.y,
+        playerPosition.z,
+        0.5
+      )
+
+      player.teleportTo(
         destination.x,
         destination.y,
         destination.z
       )
 
-      entityToMove.deltaMovement = Vec3.ZERO
+      player.deltaMovement = Vec3.ZERO
+    }
+  }
 
-      player.connection.send(ClientboundSetActionBarTextPacket(Component.translatable("militarygames.leaving_map_zone")))
+  private fun checkPlayerForOppositeTeamBaseBounds(player: ServerPlayer, baseZone: Zone) {
+    val playerPosition = player.position()
+    val vehicle = player.vehicle
+
+    if (vehicle != null) {
+      //
+      // Player is inside a vehicle.
+      // Apply a bounce instead of teleporting.
+      //
+
+      val position = vehicle.position()
+
+      if (!baseZone.isPointInZone(position.x, position.y, position.z)) {
+        return
+      }
+
+      val destination = baseZone.findClosestPointOutside(
+        position.x,
+        position.y,
+        position.z,
+        3.0
+      )
+
+      // Calculate the inward direction from the border.
+      val inwardX = destination.x - position.x
+      val inwardZ = destination.z - position.z
+
+      val inwardLengthSquared = inwardX * inwardX + inwardZ * inwardZ
+
+      // Normalize the inward direction.
+      val inverseLength = 1.0 / sqrt(inwardLengthSquared)
+      val normalX = inwardX * inverseLength
+      val normalZ = inwardZ * inverseLength
+
+      // Check whether the vehicle is actually moving out of the zone.
+      val velocity = vehicle.deltaMovement
+      val velocityTowardsOutside = velocity.x * normalX + velocity.z * normalZ
+
+      // Prevent repeatedly reversing the velocity while the vehicle
+      // is still outside the boundary or when multiple passengers
+      // trigger this callback during the same tick.
+      if (velocityTowardsOutside >= 0.0) {
+        return
+      }
+
+      //
+      // Rotate the vehicle to face the interior.
+      //
+
+      // Minecraft yaw: 0 = south (+Z), 90 = west (-X).
+      val yaw = Math.toDegrees(atan2(-normalX, normalZ)).toFloat()
+
+      vehicle.yRot = yaw
+      vehicle.yRotO = yaw
+
+      //
+      // Reverse the entire velocity vector.
+      // Its magnitude remains unchanged.
+      //
+
+      vehicle.deltaMovement = velocity.scale(-5.0)
+
+      // Make sure the velocity update is synchronized with clients.
+      vehicle.hurtMarked = true
+
+      return
+    }
+
+    //
+    // Player is on foot.
+    //
+
+    if (baseZone.isPointInZone(playerPosition.x, playerPosition.y, playerPosition.z)) {
+      val destination = baseZone.findClosestPointOutside(
+        playerPosition.x,
+        playerPosition.y,
+        playerPosition.z,
+        0.5
+      )
+
+      player.teleportTo(
+        destination.x,
+        destination.y,
+        destination.z
+      )
+
+      player.deltaMovement = Vec3.ZERO
     }
   }
 
@@ -321,11 +496,15 @@ class Game {
     val wasInsideCapturePoint = playerData.isInsideCapturePoint
     playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(currentPosition.x, currentPosition.y, currentPosition.z)
 
-    if (wasInsideCapturePoint && !playerData.isInsideCapturePoint) {
-      player.connection.send(ClientboundSetActionBarTextPacket(Component.literal("")))
+    if (wasInsideCapturePoint != playerData.isInsideCapturePoint) {
+      NetworkController.sendHudData(player, playerData.isInsideCapturePoint)
     }
-    else if (!wasInsideCapturePoint && playerData.isInsideCapturePoint) {
-      playerData.ticksUntilNextCaptureMsg = 0
+
+    if (this.teamOffense.isPlayerInTeam(player)) {
+      this.checkPlayerForOppositeTeamBaseBounds(player, this.teamDefenseBaseZone)
+    }
+    else if (this.teamDefense.isPlayerInTeam(player)) {
+      this.checkPlayerForOppositeTeamBaseBounds(player, this.teamOffenseBaseZone)
     }
   }
 
