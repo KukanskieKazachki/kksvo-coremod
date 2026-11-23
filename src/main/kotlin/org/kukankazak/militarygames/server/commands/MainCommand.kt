@@ -7,6 +7,7 @@ import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import org.kukankazak.militarygames.common.TeamSide
+import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.server.ServerMod
 
 object MainCommand {
@@ -22,6 +23,7 @@ object MainCommand {
           )
         )
         .then(Commands.literal("start_game").executes { startGame(it.source) })
+        .then(Commands.literal("open_shop").executes { openShop(it.source) })
 
     dispatcher.register(cmd)
   }
@@ -44,6 +46,17 @@ object MainCommand {
   private fun startGame(source: CommandSourceStack): Int {
     ServerMod.theGame?.startGame()
     source.sendSuccess({ Component.literal("Hello, world!") }, true)
+    return 0
+  }
+
+  private fun openShop(source: CommandSourceStack): Int {
+    val player = source.player
+    if (player != null) {
+      NetworkController.openShop(player)
+    }
+    else {
+      source.sendFailure(Component.literal("You're not a player"))
+    }
     return 0
   }
 }
