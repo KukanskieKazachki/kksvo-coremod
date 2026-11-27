@@ -2,11 +2,14 @@ package org.kukankazak.militarygames.network.packets.s2c
 
 import net.minecraft.client.Minecraft
 import org.kukankazak.militarygames.client.gui.screens.ShopScreen
+import org.kukankazak.militarygames.common.TeamSide
 
-class ShopOpenS2CPacket {
+class ShopOpenS2CPacket(
+  val teamSide: TeamSide
+) {
   fun handle() {
     Minecraft.getInstance().execute {
-      Minecraft.getInstance().setScreen(ShopScreen())
+      Minecraft.getInstance().setScreen(ShopScreen(this.teamSide))
     }
   }
 }

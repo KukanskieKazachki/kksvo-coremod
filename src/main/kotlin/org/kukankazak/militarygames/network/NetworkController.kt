@@ -11,6 +11,7 @@ import net.minecraftforge.network.PacketDistributor
 import net.minecraftforge.network.simple.SimpleChannel
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.client.gui.screens.ShopScreen
+import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
 import org.kukankazak.militarygames.network.packets.s2c.HudSyncS2CPacket
 import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
@@ -59,8 +60,14 @@ object NetworkController {
       11,
       NetworkDirection.PLAY_TO_CLIENT
     )
-      .encoder { _, _ -> }
-      .decoder { ShopOpenS2CPacket() }
+      .encoder { packet, buffer ->
+        buffer.writeVarInt(packet.teamSide.ordinal)
+      }
+      .decoder { buffer ->
+        ShopOpenS2CPacket(
+          TeamSide.entries[buffer.readVarInt()]
+        )
+      }
       .consumerMainThread { packet, _ ->
         unsafeRunWhenOn(Dist.CLIENT) {
           Runnable {
@@ -99,10 +106,10 @@ object NetworkController {
     )
   }
 
-  fun openShop(player: ServerPlayer) {
+  fun openShop(player: ServerPlayer, teamSide: TeamSide) {
     CHANNEL.send(
       PacketDistributor.PLAYER.with { player },
-      ShopOpenS2CPacket()
+      ShopOpenS2CPacket(teamSide)
     )
   }
 

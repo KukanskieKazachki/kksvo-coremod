@@ -51,12 +51,15 @@ object MainCommand {
 
   private fun openShop(source: CommandSourceStack): Int {
     val player = source.player
-    if (player != null) {
-      NetworkController.openShop(player)
+    val teamSide = if (player != null) { ServerMod.theGame?.getPlayersTeam(player)?.teamSide } else { null }
+
+    if (player != null && teamSide != null) {
+      NetworkController.openShop(player, teamSide)
     }
     else {
       source.sendFailure(Component.literal("You're not a player"))
     }
+
     return 0
   }
 }

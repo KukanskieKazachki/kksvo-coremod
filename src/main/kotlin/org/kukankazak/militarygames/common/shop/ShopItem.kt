@@ -21,6 +21,6 @@ data class ShopItem(
   // List of needs this item fulfills
   val fulfills: List<ShopItemNeed> = emptyList(),
 
-  // What teams are allowed to buy it. The item is available for any team if list is empty
-  val teams: Set<TeamSide> = emptySet()
+  // What teams are allowed to buy it
+  val teams: Set<TeamSide> = TeamSide.entries.toSet()
 )

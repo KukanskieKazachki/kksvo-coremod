@@ -4,16 +4,6 @@ import org.kukankazak.militarygames.common.TeamSide
 
 object ShopCatalog {
   private val items = listOf(
-    ShopItem(
-      id = TODO(),
-      category = TODO(),
-      cost = TODO(),
-      batchSize = TODO(),
-      needs = TODO(),
-      fulfills = TODO(),
-      teams = TODO()
-    ),
-
     ////                 ////
     ////     Weapons     ////
     ////                 ////
@@ -25,7 +15,7 @@ object ShopCatalog {
     ShopItem(
       id = "grach",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.PISTOL_AMMO
       ),
@@ -35,7 +25,7 @@ object ShopCatalog {
     ShopItem(
       id = "glock17",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.PISTOL_AMMO
       ),
@@ -45,7 +35,7 @@ object ShopCatalog {
     ShopItem(
       id = "colt1911",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.PISTOL_AMMO
       ),
@@ -59,7 +49,7 @@ object ShopCatalog {
     ShopItem(
       id = "ak12",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.RIFLE_AMMO
       ),
@@ -69,7 +59,7 @@ object ShopCatalog {
     ShopItem(
       id = "m4a1",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.RIFLE_AMMO
       ),
@@ -83,7 +73,7 @@ object ShopCatalog {
     ShopItem(
       id = "m870",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.SHOTGUN_AMMO
       )
@@ -96,7 +86,7 @@ object ShopCatalog {
     ShopItem(
       id = "rpk",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.RIFLE_AMMO
       )
@@ -109,7 +99,7 @@ object ShopCatalog {
     ShopItem(
       id = "svd",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.SNIPER_AMMO
       )
@@ -122,7 +112,7 @@ object ShopCatalog {
     ShopItem(
       id = "rpg7",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.RPG_ROCKET_YASIN_105_TBG,
         ShopItemNeed.RPG_ROCKET_PG_7VM
@@ -132,7 +122,7 @@ object ShopCatalog {
     ShopItem(
       id = "igla",
       category = ShopCategory.WEAPONS,
-      cost = TODO(),
+      cost = 0,
       needs = listOf(
         ShopItemNeed.MEDIUM_ANTI_AIR_MISSILE
       )
@@ -145,7 +135,7 @@ object ShopCatalog {
     ShopItem(
       id = "pistol_ammo_box",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.PISTOL_AMMO
       )
@@ -154,7 +144,7 @@ object ShopCatalog {
     ShopItem(
       id = "rifle_ammo_box",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.RIFLE_AMMO
       )
@@ -163,7 +153,7 @@ object ShopCatalog {
     ShopItem(
       id = "shotgun_ammo_box",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.SHOTGUN_AMMO
       )
@@ -172,7 +162,7 @@ object ShopCatalog {
     ShopItem(
       id = "sniper_ammo_box",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.SNIPER_AMMO
       )
@@ -181,7 +171,7 @@ object ShopCatalog {
     ShopItem(
       id = "medium_anti_air_missile",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.MEDIUM_ANTI_AIR_MISSILE
       )
@@ -190,7 +180,7 @@ object ShopCatalog {
     ShopItem(
       id = "rpg_rocket_yasin_105_tbg",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.RPG_ROCKET_YASIN_105_TBG
       )
@@ -199,7 +189,7 @@ object ShopCatalog {
     ShopItem(
       id = "rpg_rocket_pg_7vm",
       category = ShopCategory.AMMUNITION,
-      cost = TODO(),
+      cost = 0,
       fulfills = listOf(
         ShopItemNeed.RPG_ROCKET_PG_7VM
       )
@@ -212,31 +202,31 @@ object ShopCatalog {
     ShopItem(
       id = "sandbag",
       category = ShopCategory.BLOCKS,
-      cost = TODO()
+      cost = 0
     ),
 
     ShopItem(
       id = "steel_block",
       category = ShopCategory.BLOCKS,
-      cost = TODO()
+      cost = 0
     ),
 
     ShopItem(
       id = "barbed_wire",
       category = ShopCategory.BLOCKS,
-      cost = TODO()
+      cost = 0
     ),
 
     ShopItem(
       id = "dragon_teeth",
       category = ShopCategory.BLOCKS,
-      cost = TODO()
+      cost = 0
     ),
 
     ShopItem(
       id = "charging_station",
       category = ShopCategory.BLOCKS,
-      cost = TODO()
+      cost = 0
     ),
   )
 

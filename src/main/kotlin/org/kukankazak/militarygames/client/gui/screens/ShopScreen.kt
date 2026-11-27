@@ -5,13 +5,17 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
+import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.shop.ShopCategory
 import org.kukankazak.militarygames.common.shop.ShopCatalog
 import org.kukankazak.militarygames.common.shop.ShopItem
 import org.kukankazak.militarygames.network.NetworkController
+import java.util.stream.Stream
 
-class ShopScreen : Screen(Component.literal("Military Shop")) {
-  private var category = ShopCategory.WEAPONS
+class ShopScreen(
+  private val teamSide: TeamSide
+) : Screen(Component.literal("Military Shop")) {
+  private var activeCategory = ShopCategory.WEAPONS
   private var selectedItem: ShopItem? = null
   private var page = 0
 
@@ -37,8 +41,8 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
 
     ShopCategory.entries.forEachIndexed { index, tab ->
       addRenderableWidget(
-        Button.builder(Component.literal(tab.displayName)) {
-          category = tab
+        Button.builder(Component.translatable(tab.translationKey)) {
+          activeCategory = tab
           page = 0
           selectedItem = null
           rebuildWidgets()
@@ -74,7 +78,6 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
         val quantity = quantityInput.value.toIntOrNull() ?: 0
 
         if (quantity !in 1..64) return@builder
-        if (!item.bulkPurchasable && quantity != 1) return@builder
 
         NetworkController.sendPurchase(item.id, quantity)
       }
@@ -95,7 +98,7 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
 
     addRenderableWidget(
       Button.builder(Component.literal(">")) {
-        if ((page + 1) * pageSize < ShopCatalog.get(category).size) {
+        if ((page + 1) * pageSize < this.getAvailableShopItemsInCategory(activeCategory).count()) {
           page++
           rebuildWidgets()
         }
@@ -107,11 +110,22 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
     rebuildGrid()
   }
 
+  private fun getAvailableShopItemsInCategory(category: ShopCategory): Stream<ShopItem> {
+    return this.getAvailableShopItems()
+      .filter { it.category == category }
+  }
+
+  private fun getAvailableShopItems(): Stream<ShopItem> {
+    return ShopCatalog.getAll().stream()
+      .filter { it.teams.contains(this.teamSide) }
+  }
+
   private fun rebuildGrid() {
-    val items = ShopCatalog.get(category)
+    val items = this.getAvailableShopItemsInCategory(activeCategory)
     val start = page * pageSize
 
-    items.drop(start).take(pageSize).forEachIndexed { index, item ->
+    var index = 0
+    items.skip(start.toLong()).limit(pageSize.toLong()).forEach { item ->
       val column = index % columns
       val row = index / columns
 
@@ -120,7 +134,7 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
 
       addRenderableWidget(
         Button.builder(
-          Component.literal(item.name.take(7))
+          Component.translatable("militarygames.shop.item." + item.id + ".name")
         ) {
           selectedItem = item
           quantityInput.value = "1"
@@ -128,6 +142,8 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
           .bounds(x, y, 43, 34)
           .build()
       )
+
+      ++index
     }
   }
 
@@ -174,12 +190,12 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
       val x = panelX + 195
       var y = panelY + 27
 
-      graphics.drawString(font, item.name, x, y, 0xFFFFFF)
+      graphics.drawString(font, Component.translatable("militarygames.shop.item." + item.id + ".name"), x, y, 0xFFFFFF)
       y += 14
 
       graphics.drawWordWrap(
         font,
-        Component.literal(item.description),
+        Component.translatable("militarygames.shop.item." + item.id + ".description"),
         x,
         y,
         100,
@@ -197,33 +213,8 @@ class ShopScreen : Screen(Component.literal("Military Shop")) {
       )
 
       y += 14
-
-      if (item.requirements.isNotEmpty()) {
-        graphics.drawString(
-          font,
-          "Required ammunition:",
-          x,
-          y,
-          0xFFFFFF
-        )
-
-        y += 12
-
-        item.requirements.forEach { requirement ->
-          val ammo = ShopCatalog.get(requirement.itemId)
-
-          graphics.drawString(
-            font,
-            "${ammo?.name ?: requirement.itemId}: ${requirement.amount}",
-            x,
-            y,
-            0xBBBBBB
-          )
-
-          y += 11
-        }
-      }
-    } else {
+    }
+    else {
       graphics.drawString(
         font,
         "Select an item",
