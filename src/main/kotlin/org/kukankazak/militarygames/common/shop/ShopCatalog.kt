@@ -10,6 +10,7 @@ object ShopCatalog {
       cost = TODO(),
       batchSize = TODO(),
       needs = TODO(),
+      fulfills = TODO(),
       teams = TODO()
     ),
 
@@ -20,15 +21,6 @@ object ShopCatalog {
     //
     // Handguns
     //
-
-    ShopItem(
-      id = "taser",
-      category = ShopCategory.WEAPONS,
-      cost = TODO(),
-      needs = listOf(
-        ShopItemNeed.ENERGY
-      )
-    ),
 
     ShopItem(
       id = "grach",
@@ -61,7 +53,7 @@ object ShopCatalog {
     ),
 
     //
-    // Riffles
+    // Rifles
     //
 
     ShopItem(
@@ -69,7 +61,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = TODO(),
       needs = listOf(
-        ShopItemNeed.RIFFLE_AMMO
+        ShopItemNeed.RIFLE_AMMO
       ),
       teams = setOf(TeamSide.OFFENSE)
     ),
@@ -79,7 +71,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = TODO(),
       needs = listOf(
-        ShopItemNeed.RIFFLE_AMMO
+        ShopItemNeed.RIFLE_AMMO
       ),
       teams = setOf(TeamSide.DEFENSE)
     ),
@@ -106,12 +98,12 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = TODO(),
       needs = listOf(
-        ShopItemNeed.RIFFLE_AMMO
+        ShopItemNeed.RIFLE_AMMO
       )
     ),
 
     //
-    // Sniper riffles
+    // Sniper rifles
     //
 
     ShopItem(
@@ -144,6 +136,107 @@ object ShopCatalog {
       needs = listOf(
         ShopItemNeed.MEDIUM_ANTI_AIR_MISSILE
       )
+    ),
+
+    ////                    ////
+    ////     Ammunition     ////
+    ////                    ////
+
+    ShopItem(
+      id = "pistol_ammo_box",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.PISTOL_AMMO
+      )
+    ),
+
+    ShopItem(
+      id = "rifle_ammo_box",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.RIFLE_AMMO
+      )
+    ),
+
+    ShopItem(
+      id = "shotgun_ammo_box",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.SHOTGUN_AMMO
+      )
+    ),
+
+    ShopItem(
+      id = "sniper_ammo_box",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.SNIPER_AMMO
+      )
+    ),
+
+    ShopItem(
+      id = "medium_anti_air_missile",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.MEDIUM_ANTI_AIR_MISSILE
+      )
+    ),
+
+    ShopItem(
+      id = "rpg_rocket_yasin_105_tbg",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.RPG_ROCKET_YASIN_105_TBG
+      )
+    ),
+
+    ShopItem(
+      id = "rpg_rocket_pg_7vm",
+      category = ShopCategory.AMMUNITION,
+      cost = TODO(),
+      fulfills = listOf(
+        ShopItemNeed.RPG_ROCKET_PG_7VM
+      )
+    ),
+
+    ////                ////
+    ////     Blocks     ////
+    ////                ////
+
+    ShopItem(
+      id = "sandbag",
+      category = ShopCategory.BLOCKS,
+      cost = TODO()
+    ),
+
+    ShopItem(
+      id = "steel_block",
+      category = ShopCategory.BLOCKS,
+      cost = TODO()
+    ),
+
+    ShopItem(
+      id = "barbed_wire",
+      category = ShopCategory.BLOCKS,
+      cost = TODO()
+    ),
+
+    ShopItem(
+      id = "dragon_teeth",
+      category = ShopCategory.BLOCKS,
+      cost = TODO()
+    ),
+
+    ShopItem(
+      id = "charging_station",
+      category = ShopCategory.BLOCKS,
+      cost = TODO()
     ),
   )
 

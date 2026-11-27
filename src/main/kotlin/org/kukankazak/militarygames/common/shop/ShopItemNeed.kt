@@ -3,7 +3,7 @@ package org.kukankazak.militarygames.common.shop
 enum class ShopItemNeed {
   ENERGY,
   PISTOL_AMMO,
-  RIFFLE_AMMO,
+  RIFLE_AMMO,
   SHOTGUN_AMMO,
   SNIPER_AMMO,
   HEAVY_AMMO,
