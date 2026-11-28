@@ -10,17 +10,11 @@ data class ShopItem(
   val category: ShopCategory,
 
   // Cost per batch
-  val cost: Int,
+  val cost: Double,
 
-  // How many items is in a batch
-  val batchSize: Int = 1,
-
-  // List of things this item needs
-  val needs: List<ShopItemNeed> = emptyList(),
-
-  // List of needs this item fulfills
-  val fulfills: List<ShopItemNeed> = emptyList(),
+  // List of other item IDs this item uses
+  val uses: Set<String>,
 
   // What teams are allowed to buy it
-  val teams: Set<TeamSide> = TeamSide.entries.toSet()
+  val teams: Set<TeamSide>
 )

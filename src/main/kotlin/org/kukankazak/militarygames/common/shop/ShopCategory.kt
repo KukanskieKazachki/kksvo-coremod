@@ -5,6 +5,6 @@ enum class ShopCategory(val translationKey: String) {
   DEPLOYABLE("militarygames.shop.category.deployable"),
   AMMUNITION("militarygames.shop.category.ammunition"),
   BLOCKS("militarygames.shop.category.blocks"),
-  UTILITIES("militarygames.shop.category.utilities"),
+  OTHER("militarygames.shop.category.other"),
   VEHICLES("militarygames.shop.category.vehicles")
 }
