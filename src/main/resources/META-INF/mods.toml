@@ -24,11 +24,3 @@ description='''This mod controls the flow of military games by kukankazak.org'''
     versionRange="${minecraft_version_range}"
     ordering="NONE"
     side="BOTH"
-
-[[dependencies.${mod_id}]]
-    modId="superbwarfare"
-    mandatory=true
-    versionRange="[0.8.9.2,)"
-    ordering="AFTER"
-    side="BOTH"
-
