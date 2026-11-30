@@ -7,10 +7,10 @@ const val BEING_ON_CONTROL_POINT_REWARD_INTERVAL = 10 * 20 // In game ticks
 
 const val PLAYER_KILL_REWARD = 20
 
-const val TEAM_INCOME_INTERVAL = 60 * 20 // In game ticks
+const val TEAM_INCOME_INTERVAL = 6 * 20 // In game ticks
 
 const val INITIAL_TEAM_BUDGET = 1_000_000.0
-const val INITIAL_TEAM_INCOME =    25_000.0
+const val INITIAL_TEAM_INCOME =     2_500.0
 
 data class TeamIncomeStep(
   val pointsThreshold: Int,
@@ -39,8 +39,8 @@ data class TeamIncomeStep(
 }
 
 val TEAM_INCOME_STAGES: Array<TeamIncomeStep> = arrayOf(
-  TeamIncomeStep(1500, 30_000.0, arrayOf("militarygames.income_stages.1")),
-  TeamIncomeStep(1000, 35_000.0, arrayOf("militarygames.income_stages.2")),
-  TeamIncomeStep( 500, 45_000.0, arrayOf("militarygames.income_stages.3")),
-  TeamIncomeStep( 250, 60_000.0, arrayOf("militarygames.income_stages.4"))
+  TeamIncomeStep(1500, 3_000.0, arrayOf("militarygames.income_stages.1")),
+  TeamIncomeStep(1000, 3_500.0, arrayOf("militarygames.income_stages.2")),
+  TeamIncomeStep( 500, 4_500.0, arrayOf("militarygames.income_stages.3")),
+  TeamIncomeStep( 250, 6_000.0, arrayOf("militarygames.income_stages.4"))
 )
