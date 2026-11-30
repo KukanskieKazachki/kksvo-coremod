@@ -25,8 +25,8 @@ class TeamState(
   //
   val color: ChatFormatting
 ) {
-  var money: Long = INITIAL_TEAM_BUDGET
-  var income: Long = INITIAL_TEAM_INCOME
+  var money: Double = INITIAL_TEAM_BUDGET
+  var income: Double = INITIAL_TEAM_INCOME
 
   var victoryPoints: Int = TOTAL_VICTORY_POINTS / 2
 

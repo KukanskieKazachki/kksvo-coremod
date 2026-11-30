@@ -1,5 +1,6 @@
 package org.kukankazak.militarygames.common.shop
 
+import net.minecraft.network.chat.Component
 import org.kukankazak.militarygames.common.TeamSide
 
 data class ShopItem(
@@ -17,4 +18,12 @@ data class ShopItem(
 
   // What teams are allowed to buy it
   val teams: Set<TeamSide>
-)
+) {
+  fun getNameComponent(): Component {
+    return Component.translatable("militarygames.shop.item.${this.id}.name")
+  }
+
+  fun getDescriptionComponent(): Component {
+    return Component.translatable("militarygames.shop.item.${this.id}.description")
+  }
+}

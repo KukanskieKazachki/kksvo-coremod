@@ -1,155 +1,170 @@
 package org.kukankazak.militarygames.client.gui.screens
 
+import com.ibm.icu.util.Currency
+import net.minecraft.ChatFormatting
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.Button
-import net.minecraft.client.gui.components.EditBox
+import net.minecraft.client.gui.components.AbstractWidget
+import net.minecraft.client.gui.components.ObjectSelectionList
+import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.ItemStack
+import net.minecraftforge.registries.ForgeRegistries
+import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.common.TeamSide
-import org.kukankazak.militarygames.common.shop.ShopCategory
 import org.kukankazak.militarygames.common.shop.ShopCatalog
+import org.kukankazak.militarygames.common.shop.ShopCategory
 import org.kukankazak.militarygames.common.shop.ShopItem
-import org.kukankazak.militarygames.network.NetworkController
-import java.util.stream.Stream
+import java.text.DecimalFormat
+import java.util.Locale
+import kotlin.math.roundToInt
+
+fun renderItemScaled(graphics: GuiGraphics, stack: ItemStack, x: Int, y: Int, scale: Double) {
+  val pose = graphics.pose()
+  pose.pushPose()
+  try {
+    pose.translate(x.toDouble(), y.toDouble(), 0.0)
+    pose.scale(scale.toFloat(), scale.toFloat(), 1f)
+    graphics.renderFakeItem(stack, 0, 0)
+  }
+  finally {
+    pose.popPose()
+  }
+}
 
 class ShopScreen(
   private val teamSide: TeamSide
 ) : Screen(Component.literal("Military Shop")) {
-  private var activeCategory = ShopCategory.WEAPONS
-  private var selectedItem: ShopItem? = null
-  private var page = 0
+  //
+  // Constants
+  //
 
-  private lateinit var quantityInput: EditBox
+  private val screenPaddingX = 100
+  private val screenPaddingY = 80
 
-  private val panelWidth = 300
-  private val panelHeight = 190
+  private val shopPaddingX = 20
+  private val shopPaddingY = 20
 
-  private val columns = 4
-  private val rows = 3
-  private val pageSize = columns * rows
+  private val categoriesCount = ShopCategory.entries.size
 
-  private var panelX = 0
-  private var panelY = 0
+  //
+  // Rendering variables
+  //
+
+  private var shopWidth = 0
+  private var shopHeight = 0
+  private var shopX = 0
+  private var shopY = 0
+
+  private var tabsBeginX = 0
+  private var tabsBeginY = 0
+  private var tabsTotalWidth = 0
+  private var tabWidth = 0
+  private var tabHeight = 0
+
+  private var shopCatalogWidth = 0
+  private var shopCatalogListLeft = 0
+  private var shopCatalogListTop = 0
+  private var shopCatalogListRight = 0
+  private var shopCatalogListBottom = 0
+
+  private var shopItemInfoLeft = 0
+  private var shopItemInfoTop = 0
+  private var shopItemInfoRight = 0
+  private var shopItemInfoBottom = 0
+
+  //
+  // State
+  //
+
+  private var activeCategory: ShopCategory = ShopCategory.WEAPONS
+    set(value) {
+      field = value
+      this.onActiveCategoryChanged()
+    }
+
+  private var activeItem: ShopItem? = null
+
+  // ===============================================================================================
 
   override fun isPauseScreen(): Boolean = false
 
   override fun init() {
-    panelX = (width - panelWidth) / 2
-    panelY = (height - panelHeight) / 2
+    this.shopWidth = this.width - (this.screenPaddingX * 2)
+    this.shopHeight = this.height - (this.screenPaddingY * 2)
 
-    val tabWidth = panelWidth / ShopCategory.entries.size
+    this.shopX = (this.width / 2) - (this.shopWidth / 2)
+    this.shopY = (this.height / 2) - (this.shopHeight / 2)
 
-    ShopCategory.entries.forEachIndexed { index, tab ->
-      addRenderableWidget(
-        Button.builder(Component.translatable(tab.translationKey)) {
-          activeCategory = tab
-          page = 0
-          selectedItem = null
-          rebuildWidgets()
-        }
-          .bounds(
-            panelX + index * tabWidth,
-            panelY,
-            tabWidth - 2,
-            20
-          )
-          .build()
+    this.tabsBeginX = this.shopX + this.shopPaddingX
+    this.tabsBeginY = this.shopY + this.shopPaddingY
+    this.tabsTotalWidth = (this.shopWidth - (this.shopPaddingX * 2))
+    this.tabWidth = this.tabsTotalWidth / this.categoriesCount
+    this.tabHeight = 30
+
+    val tabsBottom = this.tabsBeginY + this.tabHeight
+
+    this.shopCatalogWidth = (this.shopWidth * 0.48).toInt()
+    this.shopCatalogListLeft = this.shopX + this.shopPaddingX
+    this.shopCatalogListTop = tabsBottom + 15
+    this.shopCatalogListRight = this.shopCatalogListLeft + this.shopCatalogWidth
+    this.shopCatalogListBottom = this.shopY + this.shopHeight - 15
+
+    this.shopItemInfoLeft = this.shopCatalogListRight + 10 + 1 + 10
+    this.shopItemInfoTop = this.shopCatalogListTop + 5
+    this.shopItemInfoRight = this.shopX + this.shopWidth - 20
+    this.shopItemInfoBottom = this.shopY + this.shopHeight - 20
+
+    ShopCategory.entries.forEachIndexed { index, category ->
+      val tabX = this.tabsBeginX + (this.tabWidth * index)
+      val tabY = this.tabsBeginY
+
+      this.addRenderableWidget(
+        ShopTabButton(
+          tabX, tabY, this.tabWidth, this.tabHeight,
+          this.font, category, this
+        )
       )
     }
 
-    quantityInput = EditBox(
-      font,
-      panelX + 205,
-      panelY + 147,
-      40,
-      18,
-      Component.literal("Quantity")
+    val shopItemListWidget = ShopCatalogList(
+      Minecraft.getInstance(),
+      left = this.shopCatalogListLeft,
+      top = this.shopCatalogListTop,
+      right = this.shopCatalogListRight,
+      bottom = this.shopCatalogListBottom,
+      itemWidth = this.shopCatalogWidth - 30,
+      itemHeight = 40,
+      this
     )
 
-    quantityInput.value = "1"
-    quantityInput.setFilter { it.matches(Regex("\\d{0,3}")) }
+    val activeCatalog = this.getAvailableShopItemsInCategory(this.activeCategory)
+    shopItemListWidget.setProducts(activeCatalog)
 
-    addRenderableWidget(quantityInput)
-
-    addRenderableWidget(
-      Button.builder(Component.literal("Buy")) {
-        val item = selectedItem ?: return@builder
-
-        val quantity = quantityInput.value.toIntOrNull() ?: 0
-
-        if (quantity !in 1..64) return@builder
-
-        NetworkController.sendPurchase(item.id, quantity)
-      }
-        .bounds(panelX + 250, panelY + 146, 45, 20)
-        .build()
-    )
-
-    addRenderableWidget(
-      Button.builder(Component.literal("<")) {
-        if (page > 0) {
-          page--
-          rebuildWidgets()
-        }
-      }
-        .bounds(panelX + 5, panelY + 166, 25, 20)
-        .build()
-    )
-
-    addRenderableWidget(
-      Button.builder(Component.literal(">")) {
-        if ((page + 1) * pageSize < this.getAvailableShopItemsInCategory(activeCategory).count()) {
-          page++
-          rebuildWidgets()
-        }
-      }
-        .bounds(panelX + 35, panelY + 166, 25, 20)
-        .build()
-    )
-
-    rebuildGrid()
+    this.addRenderableWidget(shopItemListWidget)
   }
 
-  private fun getAvailableShopItemsInCategory(category: ShopCategory): Stream<ShopItem> {
-    return this.getAvailableShopItems()
-      .filter { it.category == category }
+  private fun getAvailableShopItemsInCategory(category: ShopCategory): Iterable<ShopItem> {
+    return ShopCatalog.getAll()
+      .filter { it.teams.contains(this.teamSide) && it.category == category }
   }
 
-  private fun getAvailableShopItems(): Stream<ShopItem> {
-    return ShopCatalog.getAll().stream()
+  private fun getAvailableShopItems(): Iterable<ShopItem> {
+    return ShopCatalog.getAll()
       .filter { it.teams.contains(this.teamSide) }
   }
 
-  private fun rebuildGrid() {
-    val items = this.getAvailableShopItemsInCategory(activeCategory)
-    val start = page * pageSize
-
-    var index = 0
-    items.skip(start.toLong()).limit(pageSize.toLong()).forEach { item ->
-      val column = index % columns
-      val row = index / columns
-
-      val x = panelX + 5 + column * 46
-      val y = panelY + 25 + row * 38
-
-      addRenderableWidget(
-        Button.builder(
-          Component.translatable("militarygames.shop.item." + item.id + ".name")
-        ) {
-          selectedItem = item
-          quantityInput.value = "1"
-        }
-          .bounds(x, y, 43, 34)
-          .build()
-      )
-
-      ++index
-    }
+  private fun onActiveCategoryChanged() {
+    this.activeItem = null
+    this.rebuildWidgets()
   }
 
   override fun rebuildWidgets() {
-    clearWidgets()
-    init()
+    this.clearWidgets()
+    this.init()
   }
 
   override fun render(
@@ -158,72 +173,222 @@ class ShopScreen(
     mouseY: Int,
     partialTick: Float
   ) {
-    renderBackground(graphics)
+    this.renderBackground(graphics)
 
     graphics.fill(
-      panelX,
-      panelY,
-      panelX + panelWidth,
-      panelY + panelHeight,
-      0xFF202820.toInt()
+      this.shopX - 1,
+      this.shopY - 1,
+      this.shopWidth + this.shopX + 1,
+      this.shopHeight + this.shopY + 1,
+      0xFF46523E.toInt()
     )
 
     graphics.fill(
-      panelX + 190,
-      panelY + 23,
-      panelX + panelWidth - 5,
-      panelY + 140,
-      0xFF303A30.toInt()
+      this.shopX,
+      this.shopY,
+      this.shopWidth + this.shopX,
+      this.shopHeight + this.shopY,
+      0xFF151C18.toInt()
     )
 
-    graphics.drawString(
-      font,
-      "Military Equipment Shop",
-      panelX + 5,
-      panelY - 12,
-      0xFFFFFF
+    graphics.fill(
+      this.tabsBeginX,
+      this.tabsBeginY + this.tabHeight + 1,
+      this.tabsBeginX + this.tabsTotalWidth,
+      this.tabsBeginY + this.tabHeight + 2,
+      0xFF344036.toInt()
     )
 
-    val item = selectedItem
+    graphics.fill(
+      this.shopCatalogListRight + 10,
+      this.shopCatalogListTop,
+      this.shopCatalogListRight + 11,
+      this.shopCatalogListBottom,
+      0xFF344036.toInt()
+    )
 
-    if (item != null) {
-      val x = panelX + 195
-      var y = panelY + 27
-
-      graphics.drawString(font, Component.translatable("militarygames.shop.item." + item.id + ".name"), x, y, 0xFFFFFF)
-      y += 14
-
-      graphics.drawWordWrap(
-        font,
-        Component.translatable("militarygames.shop.item." + item.id + ".description"),
-        x,
-        y,
-        100,
-        0xBBBBBB
-      )
-
-      y += 43
-
-      graphics.drawString(
-        font,
-        "Cost: ${item.cost}",
-        x,
-        y,
-        0xFFFF55
-      )
-
-      y += 14
-    }
-    else {
-      graphics.drawString(
-        font,
-        "Select an item",
-        panelX + 205,
-        panelY + 70,
-        0xAAAAAA
+    val activeItem = this.activeItem
+    if (activeItem != null) {
+      graphics.drawWordWrap(font,
+        activeItem.getDescriptionComponent(),
+        this.shopItemInfoLeft,
+        this.shopItemInfoTop,
+        this.shopItemInfoRight - this.shopItemInfoLeft,
+        0xFFECF0E6.toInt()
       )
     }
 
     super.render(graphics, mouseX, mouseY, partialTick)
+  }
+
+  private class ShopTabButton(
+    x: Int, y: Int, width: Int, height: Int,
+    private val font: Font,
+    private val category: ShopCategory,
+    private val parent: ShopScreen
+  ) : AbstractWidget(x, y, width, height, Component.translatable(category.translationKey)) {
+    override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+      val categoryName = Component.translatable(category.translationKey)
+
+      val tabNameX = this.x + (this.width / 2)
+      val tabNameY = (this.y + (this.height / 2.2)).roundToInt()
+
+      var textColor = 0xFFA1AE9E.toInt()
+
+      val active = this.parent.activeCategory == this.category
+      if (active || this.isHoveredOrFocused) {
+        textColor = 0xFFC2DA79.toInt()
+
+        graphics.fill(
+          this.x, this.y,
+          this.x + this.width, this.y + this.height,
+          0xFF303D28.toInt()
+        )
+
+        graphics.fill(
+          this.x, this.y + this.height,
+          this.x + this.width, this.y + this.height + 2,
+          0xFFC2DA79.toInt()
+        )
+      }
+
+      graphics.drawCenteredString(this.font, categoryName, tabNameX, tabNameY, textColor)
+    }
+
+    override fun updateWidgetNarration(output: NarrationElementOutput) {
+      this.defaultButtonNarrationText(output)
+    }
+
+    override fun onClick(x: Double, y: Double) {
+      this.parent.activeCategory = this.category
+    }
+  }
+
+  private class ShopCatalogList(
+    minecraft: Minecraft,
+    left: Int,
+    top: Int,
+    right: Int,
+    bottom: Int,
+    private val itemWidth: Int,
+    itemHeight: Int,
+    private val parent: ShopScreen
+  ): ObjectSelectionList<ShopCatalogList.Entry>(
+    minecraft,
+    right - left,
+    bottom - top,
+    top,
+    bottom,
+    itemHeight
+  ) {
+    init {
+      this.setLeftPos(left)
+      this.setRenderBackground(false)
+      this.setRenderTopAndBottom(false)
+      this.setRenderSelection(false)
+    }
+
+    override fun getRowWidth(): Int {
+      return this.itemWidth
+    }
+
+    override fun getScrollbarPosition(): Int {
+      return this.x1 - 6
+    }
+
+    fun addProduct(product: ShopItem) {
+      this.addEntry(Entry(this.minecraft, product, this.parent))
+    }
+
+    fun setProducts(products: Iterable<ShopItem>) {
+      this.clearEntries()
+      products.forEach(::addProduct)
+    }
+
+    private class Entry(
+      private val minecraft: Minecraft,
+      private val item: ShopItem,
+      private val parent: ShopScreen
+    ) : ObjectSelectionList.Entry<Entry>() {
+      override fun getNarration(): Component = this.item.getNameComponent()
+
+      override fun render(
+        graphics: GuiGraphics,
+        index: Int,
+        top: Int,
+        left: Int,
+        width: Int,
+        height: Int,
+        mouseX: Int,
+        mouseY: Int,
+        hovering: Boolean,
+        partialTick: Float
+      ) {
+        val isActive = this.item == this.parent.activeItem
+
+        var nameColor: Int = 0xFFCDD4C9.toInt()
+        var costColor: Int = 0xFFA1AE9E.toInt()
+
+        if (isActive || hovering) {
+          nameColor = 0xFFECF0E6.toInt()
+          costColor = 0xFFC2DA79.toInt()
+
+          graphics.fill(
+            left, top,
+            left + width, top + height,
+            0xFF6F8548.toInt()
+          )
+
+          graphics.fill(
+            left + 1, top + 1,
+            left + width - 1, top + height - 1,
+            0xFF303D28.toInt()
+          )
+
+          graphics.fill(
+            left, top,
+            left + 2, top + height,
+            0xFFC2DA79.toInt()
+          )
+        }
+        else {
+          graphics.fill(
+            left, top,
+            left + width, top + height,
+            0xFF1A231D.toInt()
+          )
+        }
+
+        val item = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("minecraft", "netherite_block"))!!
+        renderItemScaled(graphics, ItemStack(item, 1), left + 6, top + 5, 1.7)
+
+        val itemName = this.item.getNameComponent().copy()
+        if (isActive) {
+          itemName.withStyle(ChatFormatting.BOLD)
+        }
+
+        val font = this.minecraft.font
+        graphics.drawString(font,
+          itemName,
+          left + 6 + (height - 6) + 5,
+          top + (height / 2) - (font.lineHeight / 2),
+          nameColor)
+
+        val costFormatted = Component.literal(DecimalFormat.getCurrencyInstance(Locale.US).format(this.item.cost))
+        val costFormattedWidth = font.width(costFormatted)
+
+        graphics.drawString(font,
+          costFormatted,
+          left + width - 5 - costFormattedWidth,
+          top + (height / 2) - (font.lineHeight / 2),
+          costColor)
+      }
+
+      override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        if (button != 0) return false
+        this.parent.activeItem = this.item
+        return true
+      }
+    }
   }
 }
