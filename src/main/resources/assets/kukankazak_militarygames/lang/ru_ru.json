@@ -2,6 +2,8 @@
   "militarygames.shop.select_item_on_left": "Выберите предмет",
   "militarygames.shop.select_vehicle_on_left": "Выберите технику",
   "militarygames.shop.item_uses": "Использует",
+  "militarygames.shop.total_cost": "Стоимость",
+  "militarygames.shop.purchase_button_text": "КУПИТЬ",
   "militarygames.shop.category.weapons": "Оружие",
   "militarygames.shop.category.deployable": "Размещаемое",
   "militarygames.shop.category.ammunition": "Боеприпасы",

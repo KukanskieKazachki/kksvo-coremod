@@ -2,6 +2,8 @@
   "militarygames.shop.select_item_on_left": "Select an item on the left",
   "militarygames.shop.select_vehicle_on_left": "Select a vehicle on the left",
   "militarygames.shop.item_uses": "Uses",
+  "militarygames.shop.total_cost": "Total cost",
+  "militarygames.shop.purchase_button_text": "BUY",
   "militarygames.shop.category.weapons": "Weapons",
   "militarygames.shop.category.deployable": "Deployable",
   "militarygames.shop.category.ammunition": "Ammunition",
