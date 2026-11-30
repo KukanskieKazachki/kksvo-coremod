@@ -4,6 +4,7 @@
   "militarygames.shop.item_uses": "Uses",
   "militarygames.shop.total_cost": "Total cost",
   "militarygames.shop.purchase_button_text": "BUY",
+  "militarygames.shop.not_enough_money_text": "NOT ENOUGH MONEY",
   "militarygames.shop.category.weapons": "Weapons",
   "militarygames.shop.category.deployable": "Deployable",
   "militarygames.shop.category.ammunition": "Ammunition",

@@ -48,15 +48,8 @@ object NetworkController {
         )
       }
       .consumerMainThread { packet, context ->
-        val player = context.get().sender
-
-        if (player != null) {
-//          ShopService.purchase(
-//            player,
-//            packet.itemId,
-//            packet.quantity
-//          )
-        }
+        val player = context.get().sender ?: return@consumerMainThread
+        packet.handleOnServer(player)
       }
       .add()
 
@@ -117,5 +110,9 @@ object NetworkController {
 
   fun <T> sendPacketToPlayer(player: ServerPlayer, packet: T) {
     CHANNEL.send(PacketDistributor.PLAYER.with { player }, packet)
+  }
+
+  fun <T> sendPacketToServer(packet: T) {
+    CHANNEL.sendToServer(packet)
   }
 }

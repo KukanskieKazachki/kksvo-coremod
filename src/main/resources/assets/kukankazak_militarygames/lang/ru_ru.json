@@ -4,6 +4,7 @@
   "militarygames.shop.item_uses": "Использует",
   "militarygames.shop.total_cost": "Стоимость",
   "militarygames.shop.purchase_button_text": "КУПИТЬ",
+  "militarygames.shop.not_enough_money_text": "НЕДОСТАТОЧНО СРЕДСТВ",
   "militarygames.shop.category.weapons": "Оружие",
   "militarygames.shop.category.deployable": "Размещаемое",
   "militarygames.shop.category.ammunition": "Боеприпасы",

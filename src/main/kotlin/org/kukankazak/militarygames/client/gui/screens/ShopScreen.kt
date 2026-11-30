@@ -1,12 +1,10 @@
 package org.kukankazak.militarygames.client.gui.screens
 
-import com.ibm.icu.util.Currency
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractWidget
-import net.minecraft.client.gui.components.ChatComponent
 import net.minecraft.client.gui.components.ObjectSelectionList
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
@@ -14,15 +12,17 @@ import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
-import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.client.data.teams.ClientTeamSyncData
 import org.kukankazak.militarygames.client.gui.ScrollingTextRenderer
+import org.kukankazak.militarygames.client.sounds.ModSounds
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.shop.ShopCatalog
 import org.kukankazak.militarygames.common.shop.ShopCategory
 import org.kukankazak.militarygames.common.shop.ShopItem
+import org.kukankazak.militarygames.network.NetworkController
+import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
 import java.text.DecimalFormat
-import java.util.Locale
+import java.util.*
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -347,6 +347,58 @@ class ShopScreen(
           )
         )
       }
+
+      val purchaseButtonHeight = 30
+
+      val x = this.shopItemInfoRight - this.quantityInputWidth
+      val y = this.shopItemInfoBottom - purchaseButtonHeight
+      val screen = this
+      this.addRenderableWidget(
+        object : AbstractWidget(x, y,
+          this.quantityInputWidth,
+          purchaseButtonHeight,
+          Component.translatable("militarygames.shop.purchase_button_text")
+        ) {
+          override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+            val totalCost = activeItem.cost * screen.itemQuantity
+            val canBeBought = totalCost <= ClientTeamSyncData.balance
+
+            graphics.fill(
+              this.x,
+              this.y,
+              this.x + this.width,
+              this.y + this.height,
+              if (canBeBought) { 0xFFC2DA79.toInt() } else { 0xFFAEB3A1.toInt() }
+            )
+
+            graphicsTranslateAndScale(graphics,
+              this.x + 10,
+              this.y + (this.height / 2) - (font.lineHeight * 2 / 2) + 2,
+              2.0
+            ) {
+              graphics.drawString(
+                font,
+                Component.translatable("militarygames.shop.purchase_button_text"),
+                0, 0, 0xFF1C2716.toInt(), false
+              )
+            }
+          }
+
+          override fun updateWidgetNarration(output: NarrationElementOutput)
+            = this.defaultButtonNarrationText(output)
+
+          override fun onClick(x: Double, y: Double) {
+            val totalCost = activeItem.cost * screen.itemQuantity
+            if (totalCost >= ClientTeamSyncData.balance) {
+              ModSounds.playForUI(ModSounds.SAD)
+              return
+            }
+            ModSounds.playForUI(ModSounds.CASH)
+            screen.itemQuantity = 1
+            NetworkController.sendPacketToServer(ShopPurchaseC2SPacket(screen.activeItem!!.id, screen.itemQuantity))
+          }
+        }
+      )
     }
   }
 
@@ -484,27 +536,6 @@ class ShopScreen(
         2.0
       ) {
         graphics.drawString(font, costFormatted, 0, 0, 0xFFC2DA79.toInt())
-      }
-
-      val purchaseButtonHeight = 30
-
-      graphics.fill(
-        this.shopItemInfoRight - this.quantityInputWidth,
-        this.shopItemInfoBottom - purchaseButtonHeight,
-        this.shopItemInfoRight,
-        this.shopItemInfoBottom,
-        0xFFC2DA79.toInt()
-      )
-
-      graphicsTranslateAndScale(graphics,
-        this.shopItemInfoRight - this.quantityInputWidth + 10,
-        this.shopItemInfoBottom - (purchaseButtonHeight / 2) - (font.lineHeight * 2 / 2) + 2,
-        2.0
-      ) {
-        graphics.drawString(
-          font, Component.translatable("militarygames.shop.purchase_button_text"), 0, 0,
-          0xFF1C2716.toInt(), false
-        )
       }
 
       val isVehicle = this.activeCategory == ShopCategory.VEHICLES

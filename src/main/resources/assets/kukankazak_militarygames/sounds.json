@@ -1,0 +1,20 @@
+{
+  "cash": {
+    "sounds": [
+      {
+        "name": "kukankazak_militarygames:cash",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "sad": {
+    "sounds": [
+      {
+        "name": "kukankazak_militarygames:sad",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ]
+  }
+}
