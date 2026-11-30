@@ -7,7 +7,7 @@ import org.kukankazak.militarygames.common.TeamSide
 class ShopOpenS2CPacket(
   val teamSide: TeamSide
 ) {
-  fun handle() {
+  fun handleOnClient() {
     Minecraft.getInstance().execute {
       Minecraft.getInstance().setScreen(ShopScreen(this.teamSide))
     }

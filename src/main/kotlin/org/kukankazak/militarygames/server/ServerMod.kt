@@ -14,8 +14,7 @@ import net.minecraftforge.fml.common.Mod
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.server.commands.MainCommand
 import org.kukankazak.militarygames.server.gamemode.Game
-import org.kukankazak.militarygames.server.gamemode.TempPlayerData
-import org.kukankazak.militarygames.server.gamemode.TempPlayerDataController
+import org.kukankazak.militarygames.server.data.players.PlayerDataController
 import java.util.UUID
 
 @Mod.EventBusSubscriber(
@@ -91,7 +90,15 @@ object ServerMod {
   }
 
   @SubscribeEvent
+  fun onPlayerLogIn(event: PlayerEvent.PlayerLoggedInEvent) {
+    val entity = event.entity
+    if (entity is ServerPlayer) {
+      this.theGame?.initialDataSyncWithPlayer(entity)
+    }
+  }
+
+  @SubscribeEvent
   fun onPlayerLogOut(event: PlayerEvent.PlayerLoggedOutEvent) {
-    TempPlayerDataController.onPlayerDisconnect(event.entity)
+    PlayerDataController.onPlayerDisconnect(event.entity)
   }
 }

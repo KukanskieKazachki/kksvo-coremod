@@ -1,6 +1,5 @@
 package org.kukankazak.militarygames.network
 
-import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraftforge.api.distmarker.Dist
@@ -10,11 +9,11 @@ import net.minecraftforge.network.NetworkRegistry
 import net.minecraftforge.network.PacketDistributor
 import net.minecraftforge.network.simple.SimpleChannel
 import org.kukankazak.militarygames.TheMod
-import org.kukankazak.militarygames.client.gui.screens.ShopScreen
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
-import org.kukankazak.militarygames.network.packets.s2c.HudSyncS2CPacket
+import org.kukankazak.militarygames.network.packets.s2c.SyncPlayerDataS2CPacket
 import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
+import org.kukankazak.militarygames.network.packets.s2c.SyncTeamDataS2CPacket
 
 object NetworkController {
   private const val PROTOCOL_VERSION = "1"
@@ -26,10 +25,16 @@ object NetworkController {
     { it == PROTOCOL_VERSION }
   )
 
+  private const val SHOP_PURCHASE_C2S_PACKET_ID = 0
+
+  private const val OPEN_SHOP_S2C_PACKET_ID = 1
+  private const val SYNC_PLAYER_DATA_S2C_PACKET_ID = 3
+  private const val SYNC_TEAM_DATA_S2C_PACKET_ID = 5
+
   fun register() {
     CHANNEL.messageBuilder(
       ShopPurchaseC2SPacket::class.java,
-      10,
+      SHOP_PURCHASE_C2S_PACKET_ID,
       NetworkDirection.PLAY_TO_SERVER
     )
       .encoder { packet, buffer ->
@@ -57,7 +62,7 @@ object NetworkController {
 
     CHANNEL.messageBuilder(
       ShopOpenS2CPacket::class.java,
-      11,
+      OPEN_SHOP_S2C_PACKET_ID,
       NetworkDirection.PLAY_TO_CLIENT
     )
       .encoder { packet, buffer ->
@@ -69,53 +74,48 @@ object NetworkController {
         )
       }
       .consumerMainThread { packet, _ ->
-        unsafeRunWhenOn(Dist.CLIENT) {
-          Runnable {
-            packet.handle()
-          }
-        }
+        unsafeRunWhenOn(Dist.CLIENT) { Runnable { packet.handleOnClient() } }
       }
       .add()
 
     CHANNEL.messageBuilder(
-      HudSyncS2CPacket::class.java,
-      0,
+      SyncPlayerDataS2CPacket::class.java,
+      SYNC_PLAYER_DATA_S2C_PACKET_ID,
       NetworkDirection.PLAY_TO_CLIENT
     )
       .encoder { packet, buffer ->
         buffer.writeBoolean(packet.isOnCapturePoint)
       }
       .decoder { buffer ->
-        HudSyncS2CPacket(
+        SyncPlayerDataS2CPacket(
           isOnCapturePoint = buffer.readBoolean()
         )
       }
       .consumerMainThread { packet, _ ->
-        HudSyncState.update(packet.isOnCapturePoint)
+        unsafeRunWhenOn(Dist.CLIENT) { Runnable { packet.handleOnClient() } }
+      }
+      .add()
+
+    CHANNEL.messageBuilder(
+      SyncTeamDataS2CPacket::class.java,
+      SYNC_TEAM_DATA_S2C_PACKET_ID,
+      NetworkDirection.PLAY_TO_CLIENT
+    )
+      .encoder { packet, buffer ->
+        buffer.writeDouble(packet.balance)
+      }
+      .decoder { buffer ->
+        SyncTeamDataS2CPacket(
+          balance = buffer.readDouble()
+        )
+      }
+      .consumerMainThread { packet, _ ->
+        unsafeRunWhenOn(Dist.CLIENT) { Runnable { packet.handleOnClient() } }
       }
       .add()
   }
 
-  fun sendHudData(
-    player: ServerPlayer,
-    isOnCapturePoint: Boolean
-  ) {
-    CHANNEL.send(
-      PacketDistributor.PLAYER.with { player },
-      HudSyncS2CPacket(isOnCapturePoint)
-    )
-  }
-
-  fun openShop(player: ServerPlayer, teamSide: TeamSide) {
-    CHANNEL.send(
-      PacketDistributor.PLAYER.with { player },
-      ShopOpenS2CPacket(teamSide)
-    )
-  }
-
-  fun sendPurchase(itemId: String, quantity: Int) {
-    CHANNEL.sendToServer(
-      ShopPurchaseC2SPacket(itemId, quantity)
-    )
+  fun <T> sendPacketToPlayer(player: ServerPlayer, packet: T) {
+    CHANNEL.send(PacketDistributor.PLAYER.with { player }, packet)
   }
 }

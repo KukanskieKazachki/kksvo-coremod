@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import org.kukankazak.militarygames.TheMod
+import org.kukankazak.militarygames.client.data.teams.ClientTeamSyncData
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.shop.ShopCatalog
 import org.kukankazak.militarygames.common.shop.ShopCategory
@@ -174,6 +175,17 @@ class ShopScreen(
     partialTick: Float
   ) {
     this.renderBackground(graphics)
+
+    val teamBalance = ClientTeamSyncData.balance
+    val teamBalanceFormatted = Component.literal(DecimalFormat.getCurrencyInstance(Locale.US).format(teamBalance))
+    val teamBalanceFormattedWidth = this.font.width(teamBalanceFormatted)
+
+    graphics.drawString(
+      this.font, teamBalanceFormatted,
+      this.shopX + this.shopWidth - teamBalanceFormattedWidth,
+      this.shopY - font.lineHeight - 5,
+      0xFFC2DA79.toInt()
+    )
 
     graphics.fill(
       this.shopX - 1,

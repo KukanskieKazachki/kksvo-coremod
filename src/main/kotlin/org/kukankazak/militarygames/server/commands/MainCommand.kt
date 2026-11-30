@@ -8,6 +8,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.NetworkController
+import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
 import org.kukankazak.militarygames.server.ServerMod
 
 object MainCommand {
@@ -36,6 +37,7 @@ object MainCommand {
     val team = game.getTeamBySide(teamSide)
 
     scoreboard.addPlayerToTeam(player.scoreboardName, team.getVanillaTeam())
+    game.syncTeamDataWithPlayer(player)
 
     source.sendSuccess({
       Component.literal(String.format("Successfully added %s to the team %s", player.scoreboardName, team.displayName))
@@ -54,7 +56,7 @@ object MainCommand {
     val teamSide = if (player != null) { ServerMod.theGame?.getPlayersTeam(player)?.teamSide } else { null }
 
     if (player != null && teamSide != null) {
-      NetworkController.openShop(player, teamSide)
+      NetworkController.sendPacketToPlayer(player, ShopOpenS2CPacket(teamSide))
     }
     else {
       source.sendFailure(Component.literal("You're not a player"))

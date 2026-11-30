@@ -2,7 +2,6 @@ package org.kukankazak.militarygames.server.gamemode
 
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
@@ -22,6 +21,7 @@ import org.kukankazak.militarygames.common.zones.RectangleZone
 import org.kukankazak.militarygames.common.zones.VerticalSliceZone
 import org.kukankazak.militarygames.common.zones.Zone
 import org.kukankazak.militarygames.network.NetworkController
+import org.kukankazak.militarygames.server.data.players.PlayerDataController
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
@@ -284,11 +284,11 @@ class Game {
     this.updateVictoryStatusBar()
 
     for (player in this.server.playerList.players) {
-      val playerData = TempPlayerDataController.getPlayerData(player)
+      val playerVars = PlayerDataController.getPlayerVars(player)
 
-      if (playerData.isInsideCapturePoint) {
-        if (playerData.ticksUntilNextCaptureReward <= 0) {
-          playerData.ticksUntilNextCaptureReward = BEING_ON_CONTROL_POINT_REWARD_INTERVAL
+      if (playerVars.isInsideCapturePoint) {
+        if (playerVars.ticksUntilNextCaptureReward <= 0) {
+          playerVars.ticksUntilNextCaptureReward = BEING_ON_CONTROL_POINT_REWARD_INTERVAL
 
           val playersTeam = this.getPlayersTeam(player)
           if (playersTeam != null) {
@@ -296,8 +296,40 @@ class Game {
           }
         }
         else {
-          --playerData.ticksUntilNextCaptureReward
+          --playerVars.ticksUntilNextCaptureReward
         }
+      }
+
+      val playerSyncData = PlayerDataController.getPlayerSyncData(player)
+      playerSyncData.isInsideCapturePoint = playerVars.isInsideCapturePoint
+    }
+
+    this.teamOffense.tick(this.gameIsActive)
+    this.teamDefense.tick(this.gameIsActive)
+
+    this.doNetworkSync()
+  }
+
+  private fun doNetworkSync() {
+    PlayerDataController.getAllDirtySyncDataEntries().forEach { syncData ->
+      val player = this.server.playerList.getPlayer(syncData.playerUUID) ?: return
+      NetworkController.sendPacketToPlayer(player, syncData.toSyncPacket())
+      syncData.isDirty = false
+    }
+
+    for (team in listOf(this.teamOffense, this.teamDefense)) {
+      val syncData = team.syncData
+
+      if (syncData.isDirty) {
+        val syncPacket = syncData.toSyncPacket()
+
+        for (player in this.server.playerList.players) {
+          if (team.isPlayerInTeam(player)) {
+            NetworkController.sendPacketToPlayer(player, syncPacket)
+          }
+        }
+
+        syncData.isDirty = false
       }
     }
   }
@@ -491,14 +523,9 @@ class Game {
 
     this.checkPlayerForMapBounds(player)
 
-    val playerData = TempPlayerDataController.getPlayerData(player)
+    val playerData = PlayerDataController.getPlayerVars(player)
 
-    val wasInsideCapturePoint = playerData.isInsideCapturePoint
     playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(currentPosition.x, currentPosition.y, currentPosition.z)
-
-    if (wasInsideCapturePoint != playerData.isInsideCapturePoint) {
-      NetworkController.sendHudData(player, playerData.isInsideCapturePoint)
-    }
 
     if (this.teamOffense.isPlayerInTeam(player)) {
       this.checkPlayerForOppositeTeamBaseBounds(player, this.teamDefenseBaseZone)
@@ -519,5 +546,17 @@ class Game {
     else if (this.teamDefense.isPlayerInTeam(player)) {
       this.giveVictoryPoints(this.teamOffense, PLAYER_KILL_REWARD)
     }
+  }
+
+  fun syncTeamDataWithPlayer(player: ServerPlayer) {
+    val team = this.getPlayersTeam(player) ?: return
+    val syncData = team.syncData
+    NetworkController.sendPacketToPlayer(player, syncData.toSyncPacket())
+  }
+
+  fun initialDataSyncWithPlayer(player: ServerPlayer) {
+    val syncData = PlayerDataController.getPlayerSyncData(player)
+    NetworkController.sendPacketToPlayer(player, syncData.toSyncPacket())
+    this.syncTeamDataWithPlayer(player)
   }
 }

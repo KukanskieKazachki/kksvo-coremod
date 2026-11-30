@@ -6,6 +6,7 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.scores.PlayerTeam
 import org.kukankazak.militarygames.common.*
+import org.kukankazak.militarygames.server.data.teams.ServerTeamSyncData
 
 class TeamState(
   private val server: MinecraftServer,
@@ -29,6 +30,8 @@ class TeamState(
   var income: Double = INITIAL_TEAM_INCOME
 
   var victoryPoints: Int = TOTAL_VICTORY_POINTS / 2
+
+  val syncData: ServerTeamSyncData = ServerTeamSyncData(this.teamSide)
 
   private var ticksBeforeNextPayout: Int = TEAM_INCOME_INTERVAL
 
@@ -65,5 +68,19 @@ class TeamState(
     val scoreboard = this.server.scoreboard
     val playersTeam = scoreboard.getPlayersTeam(player.scoreboardName)
     return playersTeam == this.getVanillaTeam()
+  }
+
+  fun tick(gameActive: Boolean) {
+    if (gameActive) {
+      if (this.ticksBeforeNextPayout <= 0) {
+        this.money += this.income
+        this.ticksBeforeNextPayout = TEAM_INCOME_INTERVAL
+      }
+      else {
+        --this.ticksBeforeNextPayout
+      }
+    }
+
+    this.syncData.balance = this.money
   }
 }
