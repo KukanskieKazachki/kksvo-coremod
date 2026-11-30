@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractWidget
+import net.minecraft.client.gui.components.ChatComponent
 import net.minecraft.client.gui.components.ObjectSelectionList
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
@@ -22,6 +23,7 @@ import org.kukankazak.militarygames.common.shop.ShopCategory
 import org.kukankazak.militarygames.common.shop.ShopItem
 import java.text.DecimalFormat
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 fun graphicsTranslateAndScale(graphics: GuiGraphics, x: Int, y: Int, scale: Double, body: () -> Unit) {
@@ -106,6 +108,18 @@ class ShopScreen(
   private var usedItemsGridItemWidth = 0
   private var usedItemsGridItemHeight = 0
 
+  private var quantityInputGap = 0
+  private var quantityInputWidth = 0
+  private var quantityInputHeight = 0
+  private var quantityInputLeft = 0
+  private var quantityInputTop = 0
+  private var quantityInputRight = 0
+  private var quantityInputBottom = 0
+  private var quantityInputButtonsWidth = 0
+  private var quantityInputEditBoxWidth = 0
+  private var quantityInputEditBoxLeft = 0
+  private var quantityInputEditBoxRight = 0
+
   //
   // State
   //
@@ -123,6 +137,7 @@ class ShopScreen(
     }
 
   private var wantToScrollToActiveItem = false
+  private var restoreCategoryScrollTo: Double? = null
 
   private var itemQuantity: Int = 1
 
@@ -160,13 +175,25 @@ class ShopScreen(
     this.shopItemInfoHeight = this.shopItemInfoBottom - this.shopItemInfoTop
 
     this.usedItemsBlockLeft = this.shopItemInfoLeft
-    this.usedItemsBlockTop = (this.shopItemInfoTop + this.shopItemInfoHeight * 0.4).toInt()
+    this.usedItemsBlockTop = (this.shopItemInfoTop + this.shopItemInfoHeight * 0.5).toInt()
     this.usedItemsBlockRight = this.shopItemInfoRight
 
     this.usedItemsGridLeft = this.shopItemInfoLeft
     this.usedItemsGridTop = this.usedItemsBlockTop + 6 + font.lineHeight + 5
     this.usedItemsGridItemWidth = (this.shopItemInfoWidth - (this.usedItemsGridGap * (this.usedItemsGridItemsInRow - 1))) / this.usedItemsGridItemsInRow
     this.usedItemsGridItemHeight = 20
+
+    this.quantityInputGap = 5
+    this.quantityInputWidth = (this.shopItemInfoWidth / 1.8).toInt()
+    this.quantityInputHeight = 26
+    this.quantityInputButtonsWidth = this.quantityInputWidth / 6
+    this.quantityInputRight = this.shopItemInfoRight
+    this.quantityInputBottom = this.shopItemInfoBottom - 30 - 5
+    this.quantityInputTop = this.quantityInputBottom - this.quantityInputHeight
+    this.quantityInputLeft = this.quantityInputRight - this.quantityInputWidth
+    this.quantityInputEditBoxLeft = this.quantityInputLeft + (this.quantityInputButtonsWidth * 2) + (this.quantityInputGap * 2)
+    this.quantityInputEditBoxRight = this.quantityInputRight - (this.quantityInputButtonsWidth * 2) - (this.quantityInputGap * 2)
+    this.quantityInputEditBoxWidth = this.quantityInputWidth - (this.quantityInputButtonsWidth * 4) - (this.quantityInputGap * 4)
 
     ShopCategory.entries.forEachIndexed { index, category ->
       val tabX = this.tabsBeginX + (this.tabWidth * index)
@@ -193,6 +220,11 @@ class ShopScreen(
 
     val activeCatalog = this.getAvailableShopItemsInCategory(this.activeCategory)
     shopItemListWidget.setProducts(activeCatalog)
+
+    if (this.restoreCategoryScrollTo != null) {
+      shopItemListWidget.scrollAmount = this.restoreCategoryScrollTo!!
+      this.restoreCategoryScrollTo = null
+    }
 
     this.addRenderableWidget(shopItemListWidget)
 
@@ -261,6 +293,58 @@ class ShopScreen(
               screen.activeItem = usedItem
             }
           }
+        )
+      }
+
+      val isVehicle = this.activeCategory == ShopCategory.VEHICLES
+
+      if (!isVehicle) {
+        this.addRenderableWidget(
+          ItemQuantityButton(
+            this.quantityInputLeft,
+            this.quantityInputTop,
+            this.quantityInputButtonsWidth,
+            this.quantityInputHeight,
+            this.font,
+            -64,
+            this
+          )
+        )
+
+        this.addRenderableWidget(
+          ItemQuantityButton(
+            this.quantityInputLeft + this.quantityInputButtonsWidth + this.quantityInputGap,
+            this.quantityInputTop,
+            this.quantityInputButtonsWidth,
+            this.quantityInputHeight,
+            this.font,
+            -1,
+            this
+          )
+        )
+
+        this.addRenderableWidget(
+          ItemQuantityButton(
+            this.quantityInputRight - (this.quantityInputButtonsWidth * 2) - this.quantityInputGap,
+            this.quantityInputTop,
+            this.quantityInputButtonsWidth,
+            this.quantityInputHeight,
+            this.font,
+            1,
+            this
+          )
+        )
+
+        this.addRenderableWidget(
+          ItemQuantityButton(
+            this.quantityInputRight - this.quantityInputButtonsWidth,
+            this.quantityInputTop,
+            this.quantityInputButtonsWidth,
+            this.quantityInputHeight,
+            this.font,
+            64,
+            this
+          )
         )
       }
     }
@@ -353,10 +437,20 @@ class ShopScreen(
 
     val activeItem = this.activeItem
     if (activeItem != null) {
+      val nameScale = 1.2
+
+      graphicsTranslateAndScale(graphics,
+        this.shopItemInfoLeft,
+        this.shopItemInfoTop,
+        nameScale
+      ) {
+        graphics.drawString(font, activeItem.getNameComponent(), 0, 0, 0xFFECF0E6.toInt())
+      }
+
       graphics.drawWordWrap(font,
         activeItem.getDescriptionComponent(),
         this.shopItemInfoLeft,
-        this.shopItemInfoTop,
+        this.shopItemInfoTop + (font.lineHeight * nameScale).toInt() + 15,
         this.shopItemInfoRight - this.shopItemInfoLeft,
         0xFFECF0E6.toInt()
       )
@@ -381,7 +475,8 @@ class ShopScreen(
         this.shopItemInfoBottom - font.lineHeight - 5 -  4 - font.lineHeight,
         0xFFA1AE9E.toInt())
 
-      val costFormatted = Component.literal(DecimalFormat.getCurrencyInstance(Locale.US).format(activeItem.cost))
+      val totalCost = activeItem.cost * this.itemQuantity
+      val costFormatted = Component.literal(DecimalFormat.getCurrencyInstance(Locale.US).format(totalCost))
 
       graphicsTranslateAndScale(graphics,
         this.shopItemInfoLeft,
@@ -394,7 +489,7 @@ class ShopScreen(
       val purchaseButtonHeight = 30
 
       graphics.fill(
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2),
+        this.shopItemInfoRight - this.quantityInputWidth,
         this.shopItemInfoBottom - purchaseButtonHeight,
         this.shopItemInfoRight,
         this.shopItemInfoBottom,
@@ -402,7 +497,7 @@ class ShopScreen(
       )
 
       graphicsTranslateAndScale(graphics,
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 10,
+        this.shopItemInfoRight - this.quantityInputWidth + 10,
         this.shopItemInfoBottom - (purchaseButtonHeight / 2) - (font.lineHeight * 2 / 2) + 2,
         2.0
       ) {
@@ -412,121 +507,32 @@ class ShopScreen(
         )
       }
 
-      val quantityButtonsHeight = 26
-      val quantityButtonsY = this.shopItemInfoBottom - purchaseButtonHeight - 5 - quantityButtonsHeight
+      val isVehicle = this.activeCategory == ShopCategory.VEHICLES
+      if (!isVehicle) {
+        graphics.fill(
+          this.quantityInputEditBoxLeft,
+          this.quantityInputTop,
+          this.quantityInputEditBoxRight,
+          this.quantityInputBottom,
+          0xFF8A9F61.toInt()
+        )
 
-      graphics.fill(
-        this.shopItemInfoRight - 40,
-        quantityButtonsY,
-        this.shopItemInfoRight,
-        quantityButtonsY + quantityButtonsHeight,
-        0xFF344036.toInt()
-      )
+        graphics.fill(
+          this.quantityInputEditBoxLeft + 1,
+          this.quantityInputTop + 1,
+          this.quantityInputEditBoxRight - 1,
+          this.quantityInputBottom - 1,
+          0xFF0E1611.toInt()
+        )
 
-      graphics.fill(
-        this.shopItemInfoRight - 40 + 1,
-        quantityButtonsY + 1,
-        this.shopItemInfoRight - 1,
-        quantityButtonsY + quantityButtonsHeight - 1,
-        0xFF202A23.toInt()
-      )
-
-      graphics.drawCenteredString(font,
-        Component.literal("+ 64"),
-        this.shopItemInfoRight - 20,
-        quantityButtonsY + (quantityButtonsHeight / 2) - (font.lineHeight / 2),
-        0xFFA1AE9E.toInt()
-      )
-
-      graphics.fill(
-        this.shopItemInfoRight - 40 - 5 - 40,
-        quantityButtonsY,
-        this.shopItemInfoRight - 40 - 5,
-        quantityButtonsY + quantityButtonsHeight,
-        0xFF344036.toInt()
-      )
-
-      graphics.fill(
-        this.shopItemInfoRight - 40 - 5 - 40 + 1,
-        quantityButtonsY + 1,
-        this.shopItemInfoRight - 40 - 5 - 1,
-        quantityButtonsY + quantityButtonsHeight - 1,
-        0xFF202A23.toInt()
-      )
-
-      graphics.drawCenteredString(font,
-        Component.literal("+ 1"),
-        this.shopItemInfoRight - 40 - 5 - 20,
-        quantityButtonsY + (quantityButtonsHeight / 2) - (font.lineHeight / 2),
-        0xFFA1AE9E.toInt()
-      )
-
-
-
-      graphics.fill(
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2),
-        quantityButtonsY,
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40,
-        quantityButtonsY + quantityButtonsHeight,
-        0xFF344036.toInt()
-      )
-
-      graphics.fill(
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 1,
-        quantityButtonsY + 1,
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 - 1,
-        quantityButtonsY + quantityButtonsHeight - 1,
-        0xFF202A23.toInt()
-      )
-
-      graphics.drawCenteredString(font,
-        Component.literal("- 64"),
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 20,
-        quantityButtonsY + (quantityButtonsHeight / 2) - (font.lineHeight / 2),
-        0xFFA1AE9E.toInt()
-      )
-
-      graphics.fill(
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 + 5,
-        quantityButtonsY,
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 + 5 + 40,
-        quantityButtonsY + quantityButtonsHeight,
-        0xFF344036.toInt()
-      )
-
-      graphics.fill(
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 + 5 + 1,
-        quantityButtonsY + 1,
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 + 5 + 40 - 1,
-        quantityButtonsY + quantityButtonsHeight - 1,
-        0xFF202A23.toInt()
-      )
-
-      graphics.drawCenteredString(font,
-        Component.literal("- 1"),
-        this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 + 5 + 20,
-        quantityButtonsY + (quantityButtonsHeight / 2) - (font.lineHeight / 2),
-        0xFFA1AE9E.toInt()
-      )
-
-      val editBoxLeft = this.shopItemInfoRight - (this.shopItemInfoWidth / 2) + 40 + 5 + 40 + 5
-      val editBoxRight = this.shopItemInfoRight - 40 - 5 - 40 - 5
-
-      graphics.fill(
-        editBoxLeft,
-        quantityButtonsY,
-        editBoxRight,
-        quantityButtonsY + quantityButtonsHeight,
-        0xFF8A9F61.toInt()
-      )
-
-      graphics.fill(
-        editBoxLeft + 1,
-        quantityButtonsY + 1,
-        editBoxRight - 1,
-        quantityButtonsY + quantityButtonsHeight - 1,
-        0xFF0E1611.toInt()
-      )
+        graphics.drawCenteredString(
+          this.font,
+          this.itemQuantity.toString(),
+          this.quantityInputEditBoxLeft + (this.quantityInputEditBoxWidth / 2),
+          this.quantityInputTop + (this.quantityInputHeight / 2) - (this.font.lineHeight / 2),
+          0xFFECF0E6.toInt()
+        )
+      }
     }
     else {
       val pose = graphics.pose()
@@ -600,6 +606,51 @@ class ShopScreen(
 
     override fun onClick(x: Double, y: Double) {
       this.parent.activeCategory = this.category
+    }
+  }
+
+  private class ItemQuantityButton(
+    x: Int, y: Int, width: Int, height: Int,
+    private val font: Font,
+    private val amount: Int,
+    private val parent: ShopScreen
+  ) : AbstractWidget(x, y, width, height, Component.literal(amount.toString())) {
+    override fun renderWidget(graphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+      graphics.fill(
+        this.x,
+        this.y,
+        this.x + this.width,
+        this.y + this.height,
+        0xFF344036.toInt()
+      )
+
+      graphics.fill(
+        this.x + 1,
+        this.y + 1,
+        this.x + this.width - 1,
+        this.y + this.height - 1,
+        0xFF202A23.toInt()
+      )
+
+      val sign = if (this.amount > 0) { '+' } else { '-' }
+
+      graphics.drawCenteredString(font,
+        Component.literal("$sign ${abs(this.amount)}"),
+        this.x + this.width / 2,
+        this.y + (this.height / 2) - (font.lineHeight / 2),
+        0xFFA1AE9E.toInt()
+      )
+    }
+
+    override fun updateWidgetNarration(output: NarrationElementOutput) = this.defaultButtonNarrationText(output)
+
+    override fun onClick(x: Double, y: Double) {
+      if (this.amount == 64 && this.parent.itemQuantity == 1) {
+        this.parent.itemQuantity = 64
+      }
+      else {
+        this.parent.itemQuantity = (this.parent.itemQuantity + this.amount).coerceIn(1, 99999)
+      }
     }
   }
 
@@ -715,11 +766,13 @@ class ShopScreen(
         }
 
         val font = this.minecraft.font
+        graphics.enableScissor(left, top, left + width - 50, top + height)
         graphics.drawString(font,
           itemName,
           left + 6 + (height - 6) + 5,
           top + (height / 2) - (font.lineHeight / 2),
           nameColor)
+        graphics.disableScissor()
 
         val costFormatted = Component.literal(DecimalFormat.getCurrencyInstance(Locale.US).format(this.item.cost))
         val costFormattedWidth = font.width(costFormatted)
@@ -733,6 +786,7 @@ class ShopScreen(
 
       override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         if (button != 0) return false
+        this.parent.restoreCategoryScrollTo = this.list.scrollAmount
         this.parent.activeItem = this.item
         return true
       }

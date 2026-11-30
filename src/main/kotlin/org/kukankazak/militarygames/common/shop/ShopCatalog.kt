@@ -377,7 +377,7 @@ object ShopCatalog {
       id = "stugna_p_launcher",
       category = ShopCategory.DEPLOYABLE,
       cost = 3000.0,
-      uses = setOf("medium_anti_ground_missile","stugna_p_launcher"),
+      uses = setOf("medium_anti_ground_missile","stugna_p_control_panel"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
