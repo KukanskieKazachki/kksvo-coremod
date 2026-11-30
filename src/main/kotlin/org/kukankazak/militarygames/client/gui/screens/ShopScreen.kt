@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.client.data.teams.ClientTeamSyncData
+import org.kukankazak.militarygames.client.gui.ScrollingTextRenderer
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.shop.ShopCatalog
 import org.kukankazak.militarygames.common.shop.ShopCategory
@@ -67,11 +68,14 @@ class ShopScreen(
   private var tabHeight = 0
 
   private var shopCatalogWidth = 0
+  private var shopCatalogHeight = 0
   private var shopCatalogListLeft = 0
   private var shopCatalogListTop = 0
   private var shopCatalogListRight = 0
   private var shopCatalogListBottom = 0
 
+  private var shopItemInfoWidth = 0
+  private var shopItemInfoHeight = 0
   private var shopItemInfoLeft = 0
   private var shopItemInfoTop = 0
   private var shopItemInfoRight = 0
@@ -113,11 +117,14 @@ class ShopScreen(
     this.shopCatalogListTop = tabsBottom + 15
     this.shopCatalogListRight = this.shopCatalogListLeft + this.shopCatalogWidth
     this.shopCatalogListBottom = this.shopY + this.shopHeight - 15
+    this.shopCatalogHeight = this.shopCatalogListBottom - this.shopCatalogListTop
 
     this.shopItemInfoLeft = this.shopCatalogListRight + 10 + 1 + 10
     this.shopItemInfoTop = this.shopCatalogListTop + 5
     this.shopItemInfoRight = this.shopX + this.shopWidth - 20
     this.shopItemInfoBottom = this.shopY + this.shopHeight - 20
+    this.shopItemInfoWidth = this.shopItemInfoRight - this.shopItemInfoLeft
+    this.shopItemInfoHeight = this.shopItemInfoBottom - this.shopItemInfoTop
 
     ShopCategory.entries.forEachIndexed { index, category ->
       val tabX = this.tabsBeginX + (this.tabWidth * index)
@@ -180,12 +187,21 @@ class ShopScreen(
     val teamBalanceFormatted = Component.literal(DecimalFormat.getCurrencyInstance(Locale.US).format(teamBalance))
     val teamBalanceFormattedWidth = this.font.width(teamBalanceFormatted)
 
-    graphics.drawString(
-      this.font, teamBalanceFormatted,
-      this.shopX + this.shopWidth - teamBalanceFormattedWidth,
-      this.shopY - font.lineHeight - 5,
-      0xFFC2DA79.toInt()
-    )
+    val pose = graphics.pose()
+    pose.pushPose()
+    try {
+      val balanceScale = 1.5
+
+      pose.translate(
+        this.shopX + this.shopWidth - (teamBalanceFormattedWidth * balanceScale) - 5,
+        this.shopY - (font.lineHeight * balanceScale) - 5,
+        0.0)
+      pose.scale(balanceScale.toFloat(), balanceScale.toFloat(), 1f)
+      graphics.drawString(this.font, teamBalanceFormatted, 0, 0, 0xFFC2DA79.toInt())
+    }
+    finally {
+      pose.popPose()
+    }
 
     graphics.fill(
       this.shopX - 1,
@@ -228,6 +244,89 @@ class ShopScreen(
         this.shopItemInfoRight - this.shopItemInfoLeft,
         0xFFECF0E6.toInt()
       )
+
+      val delimY = (this.shopItemInfoTop + this.shopItemInfoHeight * 0.4).toInt()
+
+      graphics.fill(this.shopItemInfoLeft, delimY, this.shopItemInfoRight, delimY + 1, 0xFF344036.toInt())
+
+      graphics.drawString(font,
+        Component.translatable("militarygames.shop.item_uses"),
+        this.shopItemInfoLeft,
+        delimY + 6,
+        0xFFA1AE9E.toInt()
+      )
+
+      val usesItems = activeItem.uses.map { id -> ShopCatalog.get(id) ?: throw IllegalStateException(id) }
+
+      val gridItemsInRow = 3
+
+      val gridX = this.shopItemInfoLeft
+      val gridY = delimY + 6 + font.lineHeight + 5
+
+      val gridGap = 5
+
+      val gridItemWidth = (this.shopItemInfoWidth - (gridGap * (gridItemsInRow - 1))) / gridItemsInRow
+      val gridItemHeight = 20
+
+      usesItems.forEachIndexed { index, usedItem ->
+        val row = index.floorDiv(gridItemsInRow)
+        val column = index % gridItemsInRow
+
+        val x = gridX + (gridItemWidth + gridGap) * column
+        val y = gridY + (gridItemHeight + gridGap) * row
+
+        graphics.fill(
+          x, y,
+          x + gridItemWidth,
+          y + gridItemHeight,
+          0xFF344036.toInt()
+        )
+        graphics.fill(
+          x + 1, y + 1,
+          x + gridItemWidth - 1,
+          y + gridItemHeight - 1,
+          0xFF202A23.toInt()
+        )
+
+        ScrollingTextRenderer.draw(
+          graphics, font,
+          usedItem.getNameComponent(),
+          x + 5,
+//          y + (gridItemHeight / 2) - (font.lineHeight / 2),
+          y + 5,
+          x + gridItemWidth - 5,
+          y + gridItemHeight - 5,
+          0xFFECF0E6.toInt()
+        )
+      }
+    }
+    else {
+      val pose = graphics.pose()
+      pose.pushPose()
+      try {
+        val textScale = 2.0
+
+        val text = Component.translatable(
+          if (this.activeCategory == ShopCategory.VEHICLES)
+               { "militarygames.shop.select_vehicle_on_left" }
+          else { "militarygames.shop.select_item_on_left" }
+        )
+        val textWidth = font.width(text)
+
+        val textCenterX = this.shopItemInfoLeft + this.shopItemInfoWidth / 2
+        val textCenterY = this.shopItemInfoTop + this.shopItemInfoHeight / 2
+
+        pose.translate(
+          textCenterX - (textWidth * textScale / 2),
+          textCenterY - (font.lineHeight * textScale / 2),
+          0.0)
+        pose.scale(textScale.toFloat(), textScale.toFloat(), 1f)
+
+        graphics.drawString(font, text, 0, 0, 0xFFECF0E6.toInt())
+      }
+      finally {
+        pose.popPose()
+      }
     }
 
     super.render(graphics, mouseX, mouseY, partialTick)
