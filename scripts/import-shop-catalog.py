@@ -17,8 +17,8 @@ def parse_cost(cost: str) -> float:
 
 categories: dict[str,str] = {
   "Оружие": "ShopCategory.WEAPONS",
-  "Боеприпасы": "ShopCategory.DEPLOYABLE",
-  "Размещаемое": "ShopCategory.AMMUNITION",
+  "Боеприпасы": "ShopCategory.AMMUNITION",
+  "Размещаемое": "ShopCategory.DEPLOYABLE",
   "Блоки": "ShopCategory.BLOCKS",
   "Прочее": "ShopCategory.OTHER",
   "Техника": "ShopCategory.VEHICLES"

@@ -87,7 +87,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "pistol_ammo_box",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 30.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -95,15 +95,15 @@ object ShopCatalog {
 
     ShopItem(
       id = "rifle_ammo_box",
-      category = ShopCategory.DEPLOYABLE,
-      cost = 50.0,
+      category = ShopCategory.AMMUNITION,
+      cost = 60.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
       id = "shotgun_ammo_box",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 40.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -111,7 +111,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "sniper_ammo_box",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -119,7 +119,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "heavy_ammo",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 4.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -127,7 +127,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "grenade40mm",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 15.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -135,7 +135,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "vehicle_smoke",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 10.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -143,7 +143,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "medium_anti_air_missile",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -151,7 +151,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "medium_anti_ground_missile",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -159,7 +159,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "small_shell_ap",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -167,7 +167,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "small_shell_he",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -175,7 +175,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "small_shell_gs",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -183,7 +183,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "medium_shell_ap",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 150.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -191,7 +191,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "large_shell_ap",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -199,7 +199,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "large_shell_he",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -207,7 +207,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "large_shell_cm",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -215,7 +215,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "large_shell_gs ",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -223,7 +223,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "large_shell_wh",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -231,7 +231,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "medium_rocket_ap",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -239,7 +239,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "medium_rocket_he",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -247,7 +247,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "medium_rocket_cm",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -255,7 +255,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "rpg_rocket_yasin_105_tbg",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 120.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -263,7 +263,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "rpg_rocket_pg_7vm",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 120.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -271,7 +271,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "mortar_shell",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 50.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -279,7 +279,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "mortar_shell_wp",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 70.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -287,7 +287,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "mortar_shell_smoke",
-      category = ShopCategory.DEPLOYABLE,
+      category = ShopCategory.AMMUNITION,
       cost = 20.0,
       uses = emptySet(),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -295,7 +295,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "m2",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 2000.0,
       uses = setOf("heavy_ammo"),
       teams = setOf(TeamSide.DEFENSE)
@@ -303,7 +303,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "dshk",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 2000.0,
       uses = setOf("heavy_ammo"),
       teams = setOf(TeamSide.OFFENSE)
@@ -311,15 +311,15 @@ object ShopCatalog {
 
     ShopItem(
       id = "mg3",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 3000.0,
-      uses = setOf("heavy_ammo"),
+      uses = setOf("rifle_ammo"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
       id = "mortar",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 500.0,
       uses = setOf("mortar_shell","mortar_shell_wp","mortar_shell_smoke"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -327,7 +327,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "type63",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
       uses = setOf("rocket107mm_ap","rocket107mm_he","rocket107mm_cm"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -335,7 +335,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "tow",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 8000.0,
       uses = setOf("medium_anti_ground_missile"),
       teams = setOf(TeamSide.DEFENSE)
@@ -343,7 +343,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "kornet",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 8000.0,
       uses = setOf("medium_anti_ground_missile"),
       teams = setOf(TeamSide.OFFENSE)
@@ -351,7 +351,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "mk19",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
       uses = setOf("grenade40mm"),
       teams = setOf(TeamSide.DEFENSE)
@@ -359,7 +359,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "ags17",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
       uses = setOf("grenade40mm"),
       teams = setOf(TeamSide.OFFENSE)
@@ -367,7 +367,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "spg9",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 4000.0,
       uses = setOf("medium_shell_ap"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -375,7 +375,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "stugna_p_launcher",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 3000.0,
       uses = setOf("medium_anti_ground_missile","stugna_p_launcher"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -383,7 +383,7 @@ object ShopCatalog {
 
     ShopItem(
       id = "stugna_p_control_panel",
-      category = ShopCategory.AMMUNITION,
+      category = ShopCategory.DEPLOYABLE,
       cost = 9000.0,
       uses = setOf("stugna_p_launcher"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
@@ -652,6 +652,6 @@ object ShopCatalog {
 
   private val itemsById = items.associateBy { it.id }
 
-  fun getAll(): List<ShopItem> = items
+  fun getAll(): Iterable<ShopItem> = items
   fun get(id: String): ShopItem? = itemsById[id]
 }
