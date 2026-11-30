@@ -214,7 +214,7 @@ object ShopCatalog {
     ),
 
     ShopItem(
-      id = "large_shell_gs ",
+      id = "large_shell_gs",
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
@@ -222,7 +222,7 @@ object ShopCatalog {
     ),
 
     ShopItem(
-      id = "large_shell_wh",
+      id = "large_shell_wp",
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
@@ -313,7 +313,7 @@ object ShopCatalog {
       id = "mg3",
       category = ShopCategory.DEPLOYABLE,
       cost = 3000.0,
-      uses = setOf("rifle_ammo"),
+      uses = setOf("rifle_ammo_box"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
@@ -329,7 +329,7 @@ object ShopCatalog {
       id = "type63",
       category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
-      uses = setOf("rocket107mm_ap","rocket107mm_he","rocket107mm_cm"),
+      uses = setOf("medium_rocket_ap","medium_rocket_he","medium_rocket_cm"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
@@ -457,7 +457,7 @@ object ShopCatalog {
       id = "drone",
       category = ShopCategory.OTHER,
       cost = 500.0,
-      uses = setOf("monitor","mortar_shell","rgo_grenade","с4"),
+      uses = setOf("monitor","mortar_shell","rgo_grenade","c4"),
       teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 

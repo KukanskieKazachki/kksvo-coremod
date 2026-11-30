@@ -28,7 +28,7 @@ for i,line in enumerate(csv.reader(open(source, newline='', encoding="utf-8"))):
   if i == 0:
     continue
 
-  [displayName,id,category_name,cost_formatted,team_sides,uses_items,_,description]=line
+  [displayName,id,category_name,cost_formatted,team_sides,uses_items,_,description]=[str(x).strip() for x in line]
 
   cost = parse_cost(cost_formatted)
 
