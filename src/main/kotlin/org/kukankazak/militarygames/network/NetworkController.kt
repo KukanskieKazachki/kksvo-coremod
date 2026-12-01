@@ -13,6 +13,7 @@ import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
 import org.kukankazak.militarygames.network.packets.s2c.SyncPlayerDataS2CPacket
 import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
+import org.kukankazak.militarygames.network.packets.s2c.ShopSetErrorStringS2CPacket
 import org.kukankazak.militarygames.network.packets.s2c.SyncTeamDataS2CPacket
 
 object NetworkController {
@@ -27,9 +28,10 @@ object NetworkController {
 
   private const val SHOP_PURCHASE_C2S_PACKET_ID = 0
 
-  private const val OPEN_SHOP_S2C_PACKET_ID = 1
+  private const val SHOP_OPEN_S2C_PACKET_ID = 1
   private const val SYNC_PLAYER_DATA_S2C_PACKET_ID = 3
   private const val SYNC_TEAM_DATA_S2C_PACKET_ID = 5
+  private const val SHOP_SET_ERROR_STRING_S2C_PACKET_ID = 7
 
   fun register() {
     CHANNEL.messageBuilder(
@@ -55,7 +57,7 @@ object NetworkController {
 
     CHANNEL.messageBuilder(
       ShopOpenS2CPacket::class.java,
-      OPEN_SHOP_S2C_PACKET_ID,
+      SHOP_OPEN_S2C_PACKET_ID,
       NetworkDirection.PLAY_TO_CLIENT
     )
       .encoder { packet, buffer ->
@@ -64,6 +66,24 @@ object NetworkController {
       .decoder { buffer ->
         ShopOpenS2CPacket(
           TeamSide.entries[buffer.readVarInt()]
+        )
+      }
+      .consumerMainThread { packet, _ ->
+        unsafeRunWhenOn(Dist.CLIENT) { Runnable { packet.handleOnClient() } }
+      }
+      .add()
+
+    CHANNEL.messageBuilder(
+      ShopSetErrorStringS2CPacket::class.java,
+      SHOP_SET_ERROR_STRING_S2C_PACKET_ID,
+      NetworkDirection.PLAY_TO_CLIENT
+    )
+      .encoder { packet, buffer ->
+        buffer.writeComponent(packet.errorInfo)
+      }
+      .decoder { buffer ->
+        ShopSetErrorStringS2CPacket(
+          buffer.readComponent()
         )
       }
       .consumerMainThread { packet, _ ->

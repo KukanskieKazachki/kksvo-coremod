@@ -141,6 +141,8 @@ class ShopScreen(
 
   private var itemQuantity: Int = 1
 
+  var errorString: Component = Component.empty()
+
   // ===============================================================================================
 
   override fun isPauseScreen(): Boolean = false
@@ -391,11 +393,13 @@ class ShopScreen(
             val totalCost = activeItem.cost * screen.itemQuantity
             if (totalCost >= ClientTeamSyncData.balance) {
               ModSounds.playForUI(ModSounds.SAD)
+              screen.errorString = Component.translatable("militarygames.shop.not_enough_money_text")
               return
             }
+            screen.errorString = Component.empty()
             ModSounds.playForUI(ModSounds.CASH)
-            screen.itemQuantity = 1
             NetworkController.sendPacketToServer(ShopPurchaseC2SPacket(screen.activeItem!!.id, screen.itemQuantity))
+            screen.itemQuantity = 1
           }
         }
       )
@@ -593,6 +597,11 @@ class ShopScreen(
         pose.popPose()
       }
     }
+
+    graphics.drawString(font, this.errorString,
+      this.shopX + this.shopWidth - font.width(this.errorString),
+      this.shopY + this.shopHeight + 5,
+      0xFFE53E3E.toInt())
 
     super.render(graphics, mouseX, mouseY, partialTick)
   }
