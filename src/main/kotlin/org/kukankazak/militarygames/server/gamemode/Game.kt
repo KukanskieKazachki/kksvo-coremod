@@ -212,6 +212,10 @@ class Game {
     this.teamDefenseBaseZone = RectangleZone(900.0, -2350.0, 1400.0, -1900.0)
   }
 
+  fun getServer(): MinecraftServer {
+    return this.server
+  }
+
   fun startGame() {
     this.gameIsActive = true
   }

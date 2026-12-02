@@ -1,5 +1,8 @@
 package org.kukankazak.militarygames.client.gui.screens
 
+import com.mojang.blaze3d.platform.Lighting
+import com.mojang.blaze3d.systems.RenderSystem
+import com.mojang.math.Axis
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
@@ -8,8 +11,9 @@ import net.minecraft.client.gui.components.AbstractWidget
 import net.minecraft.client.gui.components.ObjectSelectionList
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.client.renderer.LightTexture
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import org.kukankazak.militarygames.client.data.teams.ClientTeamSyncData
@@ -48,6 +52,80 @@ fun renderItemScaled(graphics: GuiGraphics, stack: ItemStack, x: Int, y: Int, sc
     graphics.renderFakeItem(stack, 0, 0)
   }
   finally {
+    pose.popPose()
+  }
+}
+
+fun renderEntityPreview(
+  graphics: GuiGraphics,
+  entity: Entity,
+  x: Int,
+  y: Int,
+  size: Int,
+  partialTick: Float,
+  yaw: Float = 25f,
+  scaleMultiplier: Float = 1f
+) {
+  val mc = Minecraft.getInstance()
+  val dispatcher = mc.entityRenderDispatcher
+  val pose = graphics.pose()
+
+  // Approximate model dimensions using the entity's bounding box.
+  val maxDimension = maxOf(
+    entity.bbWidth,
+    entity.bbHeight
+  ).coerceAtLeast(0.01f)
+
+  // Scale the entity to fit into the preview square.
+  val scale = (size * 0.72f / maxDimension) * scaleMultiplier
+  val renderedHeight = entity.bbHeight * scale
+
+  // Make sure previously queued GUI elements are rendered first.
+  graphics.flush()
+
+  pose.pushPose()
+
+  try {
+    // Position the entity in the center of the preview.
+    pose.translate(
+      (x + size / 2f).toDouble(),
+      (y + (size + renderedHeight) / 2f).toDouble(),
+      100.0
+    )
+
+    pose.mulPose(Axis.ZP.rotationDegrees(180f))
+    pose.mulPose(Axis.YP.rotationDegrees(yaw))
+    pose.mulPose(Axis.XP.rotationDegrees(1f))
+
+    // Scale the 3D model.
+    pose.scale(scale, scale, -scale)
+
+    Lighting.setupForEntityInInventory()
+
+    dispatcher.setRenderShadow(false)
+    RenderSystem.enableBlend()
+
+    RenderSystem.runAsFancy {
+      dispatcher.render(
+        entity,
+        0.0,
+        0.0,
+        0.0,
+        0f,
+        partialTick,
+        pose,
+        graphics.bufferSource(),
+        LightTexture.FULL_BRIGHT
+      )
+    }
+
+    // Flush entity geometry before drawing subsequent GUI elements.
+    graphics.flush()
+  }
+  finally {
+    dispatcher.setRenderShadow(true)
+    Lighting.setupFor3DItems()
+
     pose.popPose()
   }
 }
@@ -735,7 +813,46 @@ class ShopScreen(
     }
 
     fun addProduct(product: ShopItem) {
-      this.addEntry(Entry(this.minecraft, product, this.parent))
+      var renderer: (graphics: GuiGraphics, left: Int, top: Int, partialTick: Float) -> Unit = { g,l,t,p -> }
+
+      if (!product.iconIsEntity) {
+        if (ForgeRegistries.ITEMS.containsKey(product.iconItemOrEntityId)) {
+          val item = ForgeRegistries.ITEMS.getValue(product.iconItemOrEntityId)
+          if (item != null) {
+            renderer = { graphics, left, top, partialTick ->
+              renderItemScaled(graphics, ItemStack(item, 1), left + 6, top + 5, 1.7)
+            }
+          }
+        }
+      }
+      else {
+        if (ForgeRegistries.ENTITY_TYPES.containsKey(product.iconItemOrEntityId)) {
+          val entityType = ForgeRegistries.ENTITY_TYPES.getValue(product.iconItemOrEntityId)
+          if (entityType != null) {
+            val mc = Minecraft.getInstance()
+            val level = mc.level
+            if (level != null) {
+              val entity = entityType.create(level)
+              if (entity != null) {
+                entity.setPos(0.0, 0.0, 0.0)
+                renderer = { graphics, left, top, partialTick ->
+                  renderEntityPreview(
+                    graphics,
+                    entity,
+                    left,
+                    top,
+                    48,
+                    partialTick,
+                    yaw = 165f
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+
+      this.addEntry(Entry(this.minecraft, product, this.parent, renderer))
     }
 
     fun setProducts(products: Iterable<ShopItem>) {
@@ -746,7 +863,8 @@ class ShopScreen(
     private class Entry(
       private val minecraft: Minecraft,
       private val item: ShopItem,
-      private val parent: ShopScreen
+      private val parent: ShopScreen,
+      private val iconRenderer: (graphics: GuiGraphics, left: Int, top: Int, partialTick: Float) -> Unit
     ) : ObjectSelectionList.Entry<Entry>() {
       override fun getNarration(): Component = this.item.getNameComponent()
 
@@ -797,8 +915,7 @@ class ShopScreen(
           )
         }
 
-        val item = ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("minecraft", "netherite_block"))!!
-        renderItemScaled(graphics, ItemStack(item, 1), left + 6, top + 5, 1.7)
+        this.iconRenderer(graphics, left, top, partialTick)
 
         val itemName = this.item.getNameComponent().copy()
         if (isActive) {
