@@ -4,14 +4,15 @@ import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 import org.kukankazak.militarygames.client.gui.screens.ShopScreen
 
-data class ShopSetErrorStringS2CPacket(
-  val errorInfo: Component
+data class ShopPurchaseResponseS2CPacket(
+  val isSuccess: Boolean,
+  val infoString: Component
 ) {
   fun handleOnClient() {
     Minecraft.getInstance().execute {
       val screen = Minecraft.getInstance().screen
       if (screen is ShopScreen) {
-        screen.errorString = this.errorInfo
+        screen.processPurchaseResponse(this.isSuccess, this.infoString)
       }
     }
   }

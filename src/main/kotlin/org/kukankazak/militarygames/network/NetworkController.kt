@@ -13,7 +13,7 @@ import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
 import org.kukankazak.militarygames.network.packets.s2c.SyncPlayerDataS2CPacket
 import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
-import org.kukankazak.militarygames.network.packets.s2c.ShopSetErrorStringS2CPacket
+import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
 import org.kukankazak.militarygames.network.packets.s2c.SyncTeamDataS2CPacket
 
 object NetworkController {
@@ -74,15 +74,17 @@ object NetworkController {
       .add()
 
     CHANNEL.messageBuilder(
-      ShopSetErrorStringS2CPacket::class.java,
+      ShopPurchaseResponseS2CPacket::class.java,
       SHOP_SET_ERROR_STRING_S2C_PACKET_ID,
       NetworkDirection.PLAY_TO_CLIENT
     )
       .encoder { packet, buffer ->
-        buffer.writeComponent(packet.errorInfo)
+        buffer.writeBoolean(packet.isSuccess)
+        buffer.writeComponent(packet.infoString)
       }
       .decoder { buffer ->
-        ShopSetErrorStringS2CPacket(
+        ShopPurchaseResponseS2CPacket(
+          buffer.readBoolean(),
           buffer.readComponent()
         )
       }

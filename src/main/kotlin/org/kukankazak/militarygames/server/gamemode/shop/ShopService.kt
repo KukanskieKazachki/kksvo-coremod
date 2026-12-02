@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
 import org.kukankazak.militarygames.common.shop.ShopItem
 import org.kukankazak.militarygames.network.NetworkController
-import org.kukankazak.militarygames.network.packets.s2c.ShopSetErrorStringS2CPacket
+import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
 import org.kukankazak.militarygames.server.ServerMod
 
 object ShopService {
@@ -16,37 +16,51 @@ object ShopService {
     val game = ServerMod.theGame ?: return
 
     game.getServer().execute {
-      val team = game.getPlayersTeam(player ) ?: return@execute
+      val team = game.getPlayersTeam(player) ?: return@execute
+
+      if (!item.teams.contains(team.teamSide)) {
+        NetworkController.sendPacketToPlayer(player, ShopPurchaseResponseS2CPacket(
+          false,
+          Component.translatable("militarygames.shop.purchase_response.failure.invalid_team")
+            .withStyle(ChatFormatting.RED))
+        )
+        return@execute
+      }
 
       val totalCost = item.cost * quantity
       if (team.money < totalCost) {
-        NetworkController.sendPacketToPlayer(player, ShopSetErrorStringS2CPacket(
-          Component.translatable("militarygames.shop.not_enough_money_text")))
+        NetworkController.sendPacketToPlayer(player, ShopPurchaseResponseS2CPacket(
+          false,
+          Component.translatable("militarygames.shop.purchase_response.failure.not_enough_money")
+            .withStyle(ChatFormatting.RED))
+        )
         return@execute
       }
 
       val giver = ShopProductGivers.getGiverByItemId(item.id)
       if (giver == null) {
-        NetworkController.sendPacketToPlayer(player, ShopSetErrorStringS2CPacket(
-          Component.literal("Product not found on the server")))
+        NetworkController.sendPacketToPlayer(player, ShopPurchaseResponseS2CPacket(
+          false,
+          Component.translatable("militarygames.shop.purchase_response.failure.invalid_shop_item_id")
+            .withStyle(ChatFormatting.RED))
+        )
         return@execute
       }
 
       if (!giver.canBeBoughtInBulk() && quantity != 1) {
-        NetworkController.sendPacketToPlayer(player, ShopSetErrorStringS2CPacket(
-          Component.literal("Vehicles cannot be bought in a bulk")))
+        NetworkController.sendPacketToPlayer(player, ShopPurchaseResponseS2CPacket(
+          false,
+          Component.translatable("militarygames.shop.purchase_response.failure.bulk_not_available")
+            .withStyle(ChatFormatting.RED))
+        )
         return@execute
       }
 
-      team.money -= totalCost
-      giver.giveToPlayer(player, game, team, quantity)
+      val response = giver.giveToPlayer(player, game, team, quantity)
+      if (response.isSuccess)
+        team.money -= totalCost
 
-      var translationKey = "militarygames.shop.successful_purchase."
-      translationKey += if (giver.isGivenToInventory()) { "inventory." } else { "spawned." }
-      translationKey += if (quantity == 1) { "single" } else { "multiple" }
-
-      NetworkController.sendPacketToPlayer(player, ShopSetErrorStringS2CPacket(
-        Component.translatable(translationKey).withStyle(ChatFormatting.GREEN)))
+      NetworkController.sendPacketToPlayer(player, response)
     }
   }
 }

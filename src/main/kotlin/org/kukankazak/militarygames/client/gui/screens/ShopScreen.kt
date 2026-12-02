@@ -26,6 +26,8 @@ import org.kukankazak.militarygames.common.shop.ShopItem
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
 import java.text.DecimalFormat
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -219,7 +221,9 @@ class ShopScreen(
 
   private var itemQuantity: Int = 1
 
-  var errorString: Component = Component.empty()
+  private var lastPurchaseInstant = Instant.now()
+  private var processingPurchase: Boolean = false
+  private var infoString: Component = Component.empty()
 
   // ===============================================================================================
 
@@ -443,12 +447,16 @@ class ShopScreen(
             val totalCost = activeItem.cost * screen.itemQuantity
             val canBeBought = totalCost <= ClientTeamSyncData.balance
 
+            var buttonColor = 0xFFC2DA79.toInt()
+            if (!canBeBought || screen.processingPurchase)
+              buttonColor = 0xFFAEB3A1.toInt()
+
             graphics.fill(
               this.x,
               this.y,
               this.x + this.width,
               this.y + this.height,
-              if (canBeBought) { 0xFFC2DA79.toInt() } else { 0xFFAEB3A1.toInt() }
+              buttonColor
             )
 
             graphicsTranslateAndScale(graphics,
@@ -468,20 +476,33 @@ class ShopScreen(
             = this.defaultButtonNarrationText(output)
 
           override fun onClick(x: Double, y: Double) {
+            if (screen.processingPurchase)
+              return
+            if (ChronoUnit.MILLIS.between(screen.lastPurchaseInstant, Instant.now()) < 300)
+              return
             val totalCost = activeItem.cost * screen.itemQuantity
             if (totalCost >= ClientTeamSyncData.balance) {
+              // Bypass the server
               ModSounds.playForUI(ModSounds.SAD)
-              screen.errorString = Component.translatable("militarygames.shop.not_enough_money_text")
+              screen.infoString = Component.translatable("militarygames.shop.purchase_response.failure.not_enough_money")
+                .withStyle(ChatFormatting.RED)
               return
             }
-            screen.errorString = Component.empty()
-            ModSounds.playForUI(ModSounds.CASH)
+            screen.lastPurchaseInstant = Instant.now()
+            screen.infoString = Component.empty()
+            screen.processingPurchase = true
             NetworkController.sendPacketToServer(ShopPurchaseC2SPacket(screen.activeItem!!.id, screen.itemQuantity))
             screen.itemQuantity = 1
           }
         }
       )
     }
+  }
+
+  fun processPurchaseResponse(isSuccess: Boolean, info: Component) {
+    ModSounds.playForUI(if (isSuccess) { ModSounds.CASH } else { ModSounds.SAD })
+    this.infoString = info
+    this.processingPurchase = false
   }
 
   private fun getAvailableShopItemsInCategory(category: ShopCategory): List<ShopItem> {
@@ -676,10 +697,10 @@ class ShopScreen(
       }
     }
 
-    graphics.drawString(font, this.errorString,
-      this.shopX + this.shopWidth - font.width(this.errorString),
+    graphics.drawString(font, this.infoString,
+      this.shopX + this.shopWidth - font.width(this.infoString),
       this.shopY + this.shopHeight + 5,
-      0xFFE53E3E.toInt())
+      0xFFFFFFFF.toInt())
 
     super.render(graphics, mouseX, mouseY, partialTick)
   }

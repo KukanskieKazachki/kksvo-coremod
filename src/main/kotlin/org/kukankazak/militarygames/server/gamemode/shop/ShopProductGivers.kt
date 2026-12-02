@@ -99,6 +99,110 @@ object ShopProductGivers {
     "mortar_shell_wp" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell_wp")),
     "mortar_shell_smoke" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell_smoke")),
 
+    "m2" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:empl_m2")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "dshk" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:empl_dshk")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "mg3" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:empl_mg3")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "mortar" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_deployer")),
+
+    "type63" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "superbwarfare:type_63")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "tow" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "superbwarfare:tow")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "kornet" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:empl_kornet")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "mk19" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:empl_mk19")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "ags17" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:empl_ags17")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "spg9" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("dragonrise_reforge", "spg9")),
+
+    "stugna_p_launcher" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:stugna_launcher")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
+    "stugna_p_control_panel" to SimpleItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "container"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          putString("EntityType", "fcp:stugna_controller")
+          putString("id", "superbwarfare:container")
+        })
+      }
+    ),
+
     "acacia_planks" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("minecraft", "acacia_planks")),
     "sandbag" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "sandbag")),
     "netherite_block" to SimpleItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("minecraft", "netherite_block")),
