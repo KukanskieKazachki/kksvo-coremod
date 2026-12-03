@@ -8,6 +8,7 @@
   "militarygames.shop.purchase_response.failure.invalid_shop_item_id": "Данного продукта нет на сервере. Обновите мод",
   "militarygames.shop.purchase_response.failure.invalid_team": "Данный продукт не доступен для вашей команды. Обновите мод",
   "militarygames.shop.purchase_response.failure.invalid_mc_item_id": "Неверный ID предмета на сервере, или необходимые моды не установлены",
+  "militarygames.shop.purchase_response.failure.invalid_mc_entity_id": "Неверный ID сущности на сервере, или необходимые моды не установлены",
   "militarygames.shop.purchase_response.failure.bulk_not_available": "Данный продукт не может быть куплен в куче",
   "militarygames.shop.purchase_response.failure.no_inventory_space": "У вас недостаточно места в инвентаре",
   "militarygames.shop.purchase_response.failure.no_vehicle_space": "Место для техники занято. Отгоните ранее купленную технику",

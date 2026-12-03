@@ -12,7 +12,7 @@ import org.kukankazak.militarygames.server.gamemode.Game
 import org.kukankazak.militarygames.server.gamemode.TeamState
 import kotlin.math.min
 
-class SimpleItemShopProductGiver(
+class ItemShopProductGiver(
   private val itemId: ResourceLocation,
   private val nbtCompound: CompoundTag = CompoundTag()
 ) : ShopProductGiver {
