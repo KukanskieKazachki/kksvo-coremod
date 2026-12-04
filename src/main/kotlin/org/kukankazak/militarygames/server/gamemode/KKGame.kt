@@ -31,11 +31,7 @@ import kotlin.math.sqrt
 class KKGame {
   private val server: MinecraftServer
 
-  private val teamOffense: KKTeam
-  private val teamDefense: KKTeam
-
-  private val allTeams: List<KKTeam>
-    get() = listOf(this.teamOffense, this.teamDefense)
+  private val teams: List<KKTeam>
 
   private val victoryStatusBar: CustomBossEvent
 
@@ -47,47 +43,44 @@ class KKGame {
   constructor(server: MinecraftServer) {
     this.server = server
 
-    this.teamOffense = KKTeam(
-      server            = this.server,
-      teamSide          = TeamSide.OFFENSE,
-      displayName       = "Россия",
-      color             = ChatFormatting.DARK_GREEN,
-      exclusiveZone     = RectangleZone(200.0, -1080.0,
-                                        1400.0, -450.0),
-      spawnPos          = Vector3d(426.5, 40.0, -922.5),
-      spawnYaw          = -90.0f,
-      shopZone          = CubicZone(409.0, 39.0, -963.0,
-                                    472.0, 49.0, -894.0),
-      vehiclesSpawnPos  = Vector3d(449.5, 41.0, -900.5),
-      vehiclesSpawnYaw  = -90.0f,
-      vehiclesSpawnZone = CubicZone(441.0, 48.0, -905.0,
-                                    458.0, 60.0, -896.0)
+    this.teams = listOf(
+      KKTeam(
+        server            = this.server,
+        teamSide          = TeamSide.OFFENSE,
+        displayName       = "Россия",
+        color             = ChatFormatting.DARK_GREEN,
+        exclusiveZone     = RectangleZone(200.0, -1080.0,
+                                          1400.0, -450.0),
+        spawnPos          = Vector3d(426.5, 40.0, -922.5),
+        spawnYaw          = -90.0f,
+        shopZone          = CubicZone(409.0, 39.0, -963.0,
+                                      472.0, 49.0, -894.0),
+        vehiclesSpawnPos  = Vector3d(449.5, 41.0, -900.5),
+        vehiclesSpawnYaw  = -90.0f,
+        vehiclesSpawnZone = CubicZone(441.0, 48.0, -905.0,
+                                      458.0, 60.0, -896.0)
+      ),
+      KKTeam(
+        server            = this.server,
+        teamSide          = TeamSide.DEFENSE,
+        displayName       = "Україна",
+        color             = ChatFormatting.BLUE,
+        exclusiveZone     = RectangleZone(900.0, -2350.0,
+                                          1400.0, -1900.0),
+        spawnPos          = Vector3d(1251.5, 49.0, -2021.5),
+        spawnYaw          = 90.0f,
+        shopZone          = CubicZone(1203.0, 48.0, -2041.0,
+                                      1259.0, 58.0, -2002.0),
+        vehiclesSpawnPos  = Vector3d(1246.5, 50.0, -2007.5),
+        vehiclesSpawnYaw  = 90.0f,
+        vehiclesSpawnZone = CubicZone(1255.0, 39.0, -2012.0,
+                                      1238.0, 51.0, -2003.0)
+      )
     )
 
-    this.teamDefense = KKTeam(
-      server            = this.server,
-      teamSide          = TeamSide.DEFENSE,
-      displayName       = "Україна",
-      color             = ChatFormatting.BLUE,
-      exclusiveZone     = RectangleZone(900.0, -2350.0,
-                                        1400.0, -1900.0),
-      spawnPos          = Vector3d(1251.5, 49.0, -2021.5),
-      spawnYaw          = 90.0f,
-      shopZone          = CubicZone(1203.0, 48.0, -2041.0,
-                                    1259.0, 58.0, -2002.0),
-      vehiclesSpawnPos  = Vector3d(1246.5, 50.0, -2007.5),
-      vehiclesSpawnYaw  = 90.0f,
-      vehiclesSpawnZone = CubicZone(1255.0, 39.0, -2012.0,
-                                    1238.0, 51.0, -2003.0)
-    )
-
-    this.victoryStatusBar = this.server.customBossEvents.create(
-      ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "victory_status"),
-      Component.empty()
-    )
-
-    this.teamOffense.initializeVanillaTeam()
-    this.teamDefense.initializeVanillaTeam()
+    // Check that each team has a unique side and there's a team for each side
+    assert(this.teams.distinctBy { it.teamSide }.size == this.teams.size)
+    assert(this.teams.size == TeamSide.entries.size)
 
     this.gameMapZone = PolygonZone(listOf(
       Vector3d( 365.0, 200.0,  -788.0),
@@ -239,6 +232,13 @@ class KKGame {
         1136.0, 39.0, -1468.0
       )
     ))
+
+    this.victoryStatusBar = this.server.customBossEvents.create(
+      ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "victory_status"),
+      Component.empty()
+    )
+
+    this.teams.forEach { team -> team.initializeVanillaTeam() }
   }
 
   fun getServer(): MinecraftServer {
@@ -246,65 +246,65 @@ class KKGame {
   }
 
   fun startGame() {
+    if (this.gameIsActive)
+      return
     this.gameIsActive = true
   }
 
   fun getTeamBySide(teamSide: TeamSide): KKTeam {
-    return when(teamSide) {
-      TeamSide.OFFENSE -> this.teamOffense
-      TeamSide.DEFENSE -> this.teamDefense
-    }
+    return this.teams.find { it.teamSide == teamSide }!!
   }
 
-  fun giveVictoryPoints(receiverTeam: TeamSide, points: Int) {
-    this.giveVictoryPoints(this.getTeamBySide(receiverTeam), points)
-  }
-
-  fun giveVictoryPoints(receiver: KKTeam, points: Int) {
-    val sender = this.getTeamBySide(receiver.teamSide.getOpposite())
-    receiver.victoryPoints += points
+  fun giveVictoryPoints(target: KKTeam, points: Int) {
+    val sender = this.getTeamBySide(target.teamSide.getOpposite())
+    target.victoryPoints += points
     sender.victoryPoints -= points
   }
 
+  fun takeVictoryPoints(target: KKTeam, points: Int) {
+    val receiver = this.getTeamBySide(target.teamSide.getOpposite())
+    receiver.victoryPoints += points
+    target.victoryPoints -= points
+  }
+
   fun getPlayersTeam(player: Player): KKTeam? {
-    val vanillaTeam = this.server.scoreboard.getPlayersTeam(player.scoreboardName)
-
-    if (vanillaTeam == this.teamOffense.getVanillaTeam())
-      return this.teamOffense
-    if (vanillaTeam == this.teamDefense.getVanillaTeam())
-      return this.teamDefense
-
-    return null
+    val playersVanillaTeam = this.server.scoreboard.getPlayersTeam(player.scoreboardName)
+    return this.teams.find { it.getVanillaTeam() == playersVanillaTeam }
   }
 
   fun updateVictoryStatusBar() {
+    assert(this.teams.size == 2)
+
+    val teamOffense = this.getTeamBySide(TeamSide.OFFENSE)
+    val teamDefense = this.getTeamBySide(TeamSide.DEFENSE)
+
     this.victoryStatusBar.name = Component.empty()
       .withStyle(ChatFormatting.BOLD)
       .append(
-        Component.literal(this.teamOffense.displayName)
-          .withStyle(this.teamOffense.color)
+        Component.literal(teamOffense.displayName)
+          .withStyle(teamOffense.color)
       )
       .append("   ")
       .append(
-        Component.literal(this.teamOffense.victoryPoints.toString())
-          .withStyle(this.teamOffense.color)
+        Component.literal(teamOffense.victoryPoints.toString())
+          .withStyle(teamOffense.color)
       )
       .append(
         Component.literal(" - ")
           .withStyle(ChatFormatting.WHITE)
       )
       .append(
-        Component.literal(this.teamDefense.victoryPoints.toString())
-          .withStyle(this.teamDefense.color)
+        Component.literal(teamDefense.victoryPoints.toString())
+          .withStyle(teamDefense.color)
       )
       .append("   ")
       .append(
-        Component.literal(this.teamDefense.displayName)
-          .withStyle(this.teamDefense.color)
+        Component.literal(teamDefense.displayName)
+          .withStyle(teamDefense.color)
       )
 
-    this.victoryStatusBar.max = this.teamOffense.victoryPoints + this.teamDefense.victoryPoints
-    this.victoryStatusBar.value = this.teamOffense.victoryPoints
+    this.victoryStatusBar.max = teamOffense.victoryPoints + teamDefense.victoryPoints
+    this.victoryStatusBar.value = teamOffense.victoryPoints
 
     for (player in this.server.playerList.players)
       this.victoryStatusBar.addPlayer(player)
@@ -337,23 +337,25 @@ class KKGame {
       playerSyncData.isInsideCapturePoint = playerVars.isInsideCapturePoint
     }
 
-    this.teamOffense.tick(this.gameIsActive)
-    this.teamDefense.tick(this.gameIsActive)
+    this.teams.forEach { team -> team.tick(this.gameIsActive) }
 
     this.doNetworkSync()
   }
 
-  private fun doNetworkSync() {
-    PlayerDataController.getAllDirtySyncDataEntries().forEach { syncData ->
+  private fun doNetworkSync(force: Boolean = false) {
+    val playersToSync =
+      if (force) this.server.playerList.players.map { PlayerDataController.getPlayerSyncData(it) }
+      else PlayerDataController.getAllDirtySyncDataEntries()
+
+    playersToSync.forEach { syncData ->
       val player = this.server.playerList.getPlayer(syncData.playerUUID) ?: return
       NetworkController.sendPacketToPlayer(player, syncData.toSyncPacket())
       syncData.isDirty = false
     }
 
-    for (team in listOf(this.teamOffense, this.teamDefense)) {
+    this.teams.forEach { team ->
       val syncData = team.syncData
-
-      if (syncData.isDirty) {
+      if (force || syncData.isDirty) {
         val syncPacket = syncData.toSyncPacket()
 
         for (player in this.server.playerList.players) {
@@ -560,7 +562,7 @@ class KKGame {
 
     playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(currentPosition.x, currentPosition.y, currentPosition.z)
 
-    for (team in this.allTeams) {
+    for (team in this.teams) {
       if (team.isPlayerInTeam(player))
         continue
 
@@ -569,16 +571,8 @@ class KKGame {
   }
 
   fun processPlayerDeath(player: ServerPlayer) {
-    //
-    // FIXME: We're giving points for any player death, not only for kills by the opposite team. Is this right?
-    //
-
-    if (this.teamOffense.isPlayerInTeam(player)) {
-      this.giveVictoryPoints(this.teamDefense, PLAYER_KILL_REWARD)
-    }
-    else if (this.teamDefense.isPlayerInTeam(player)) {
-      this.giveVictoryPoints(this.teamOffense, PLAYER_KILL_REWARD)
-    }
+    val playersTeam = this.getPlayersTeam(player) ?: return
+    this.takeVictoryPoints(playersTeam, PLAYER_KILL_REWARD)
   }
 
   fun syncTeamDataWithPlayer(player: ServerPlayer) {
