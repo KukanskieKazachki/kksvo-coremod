@@ -3,7 +3,6 @@ package org.kukankazak.militarygames.server.gamemode.shop
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
-import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.shop.ShopItem
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
@@ -19,8 +18,7 @@ object ShopService {
     game.getServer().execute {
       val team = game.getPlayersTeam(player) ?: return@execute
 
-      val shopZone = if (team.teamSide == TeamSide.OFFENSE) { game.teamOffenseShopZone } else { game.teamDefenseShopZone }
-      if (!shopZone.isPointInZone(player.x, player.y, player.z)) {
+      if (!team.shopZone.isPointInZone(player.x, player.y, player.z)) {
         NetworkController.sendPacketToPlayer(player, ShopPurchaseResponseS2CPacket(
           false,
           Component.translatable("militarygames.shop.purchase_response.failure.outside_shop_zone")

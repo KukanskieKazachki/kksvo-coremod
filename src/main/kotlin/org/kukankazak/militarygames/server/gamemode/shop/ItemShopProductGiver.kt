@@ -8,8 +8,8 @@ import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.registries.ForgeRegistries
 import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
-import org.kukankazak.militarygames.server.gamemode.Game
-import org.kukankazak.militarygames.server.gamemode.TeamState
+import org.kukankazak.militarygames.server.gamemode.KKGame
+import org.kukankazak.militarygames.server.gamemode.KKTeam
 import kotlin.math.min
 
 class ItemShopProductGiver(
@@ -21,8 +21,8 @@ class ItemShopProductGiver(
 
   override fun giveToPlayer(
     player: ServerPlayer,
-    game: Game,
-    playersTeam: TeamState,
+    game: KKGame,
+    playersTeam: KKTeam,
     quantity: Int
   ): ShopPurchaseResponseS2CPacket {
     val item = ForgeRegistries.ITEMS.getValue(this.itemId)

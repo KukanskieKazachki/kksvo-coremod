@@ -28,11 +28,14 @@ import kotlin.math.sqrt
 //
 // This class represent the game and its state
 //
-class Game {
+class KKGame {
   private val server: MinecraftServer
 
-  private val teamOffense: TeamState
-  private val teamDefense: TeamState
+  private val teamOffense: KKTeam
+  private val teamDefense: KKTeam
+
+  private val allTeams: List<KKTeam>
+    get() = listOf(this.teamOffense, this.teamDefense)
 
   private val victoryStatusBar: CustomBossEvent
 
@@ -40,26 +43,43 @@ class Game {
 
   private val gameMapZone: Zone
   private val capturePointZone: Zone
-  private val teamOffenseBaseZone: Zone
-  private val teamDefenseBaseZone: Zone
-
-  private val teamOffenseSpawnPoint: Vec3
-  val teamOffenseVehicleSpawnPoint: Vec3
-  val teamOffenseVehicleSpawnYaw: Float
-  val teamOffenseVehicleSpawnZone: Zone
-  val teamOffenseShopZone: Zone
-
-  private val teamDefenseSpawnPoint: Vec3
-  val teamDefenseVehicleSpawnPoint: Vec3
-  val teamDefenseVehicleSpawnYaw: Float
-  val teamDefenseVehicleSpawnZone: Zone
-  val teamDefenseShopZone: Zone
 
   constructor(server: MinecraftServer) {
     this.server = server
 
-    this.teamOffense = TeamState(this.server, TeamSide.OFFENSE, "Россия", ChatFormatting.DARK_GREEN)
-    this.teamDefense = TeamState(this.server, TeamSide.DEFENSE, "Україна", ChatFormatting.BLUE)
+    this.teamOffense = KKTeam(
+      server            = this.server,
+      teamSide          = TeamSide.OFFENSE,
+      displayName       = "Россия",
+      color             = ChatFormatting.DARK_GREEN,
+      exclusiveZone     = RectangleZone(200.0, -1080.0,
+                                        1400.0, -450.0),
+      spawnPos          = Vector3d(426.5, 40.0, -922.5),
+      spawnYaw          = -90.0f,
+      shopZone          = CubicZone(409.0, 39.0, -963.0,
+                                    472.0, 49.0, -894.0),
+      vehiclesSpawnPos  = Vector3d(449.5, 41.0, -900.5),
+      vehiclesSpawnYaw  = -90.0f,
+      vehiclesSpawnZone = CubicZone(441.0, 48.0, -905.0,
+                                    458.0, 60.0, -896.0)
+    )
+
+    this.teamDefense = KKTeam(
+      server            = this.server,
+      teamSide          = TeamSide.DEFENSE,
+      displayName       = "Україна",
+      color             = ChatFormatting.BLUE,
+      exclusiveZone     = RectangleZone(900.0, -2350.0,
+                                        1400.0, -1900.0),
+      spawnPos          = Vector3d(1251.5, 49.0, -2021.5),
+      spawnYaw          = 90.0f,
+      shopZone          = CubicZone(1203.0, 48.0, -2041.0,
+                                    1259.0, 58.0, -2002.0),
+      vehiclesSpawnPos  = Vector3d(1246.5, 50.0, -2007.5),
+      vehiclesSpawnYaw  = 90.0f,
+      vehiclesSpawnZone = CubicZone(1255.0, 39.0, -2012.0,
+                                    1238.0, 51.0, -2003.0)
+    )
 
     this.victoryStatusBar = this.server.customBossEvents.create(
       ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "victory_status"),
@@ -219,33 +239,6 @@ class Game {
         1136.0, 39.0, -1468.0
       )
     ))
-
-    this.teamOffenseBaseZone = RectangleZone(200.0, -1080.0, 1400.0, -450.0)
-    this.teamDefenseBaseZone = RectangleZone(900.0, -2350.0, 1400.0, -1900.0)
-
-    this.teamOffenseSpawnPoint = Vec3(426.5, 40.0, -922.5)
-    this.teamOffenseVehicleSpawnPoint = Vec3(449.5, 41.0, -900.5)
-    this.teamOffenseVehicleSpawnYaw = -90.0f
-    this.teamOffenseVehicleSpawnZone = CubicZone(
-      441.0, 48.0, -905.0,
-      458.0, 60.0, -896.0
-    )
-    this.teamOffenseShopZone = CubicZone(
-      409.0, 39.0, -963.0,
-      472.0, 49.0, -894.0
-    )
-
-    this.teamDefenseSpawnPoint = Vec3(1251.5, 49.0, -2021.5)
-    this.teamDefenseVehicleSpawnPoint = Vec3(1246.5, 50.0, -2007.5)
-    this.teamDefenseVehicleSpawnYaw = 90.0f
-    this.teamDefenseVehicleSpawnZone = CubicZone(
-      1255.0, 39.0, -2012.0,
-      1238.0, 51.0, -2003.0
-    )
-    this.teamDefenseShopZone = CubicZone(
-      1203.0, 48.0, -2041.0,
-      1259.0, 58.0, -2002.0
-    )
   }
 
   fun getServer(): MinecraftServer {
@@ -256,7 +249,7 @@ class Game {
     this.gameIsActive = true
   }
 
-  fun getTeamBySide(teamSide: TeamSide): TeamState {
+  fun getTeamBySide(teamSide: TeamSide): KKTeam {
     return when(teamSide) {
       TeamSide.OFFENSE -> this.teamOffense
       TeamSide.DEFENSE -> this.teamDefense
@@ -267,13 +260,13 @@ class Game {
     this.giveVictoryPoints(this.getTeamBySide(receiverTeam), points)
   }
 
-  fun giveVictoryPoints(receiver: TeamState, points: Int) {
+  fun giveVictoryPoints(receiver: KKTeam, points: Int) {
     val sender = this.getTeamBySide(receiver.teamSide.getOpposite())
     receiver.victoryPoints += points
     sender.victoryPoints -= points
   }
 
-  fun getPlayersTeam(player: Player): TeamState? {
+  fun getPlayersTeam(player: Player): KKTeam? {
     val vanillaTeam = this.server.scoreboard.getPlayersTeam(player.scoreboardName)
 
     if (vanillaTeam == this.teamOffense.getVanillaTeam())
@@ -567,11 +560,11 @@ class Game {
 
     playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(currentPosition.x, currentPosition.y, currentPosition.z)
 
-    if (this.teamOffense.isPlayerInTeam(player)) {
-      this.checkPlayerForOppositeTeamBaseBounds(player, this.teamDefenseBaseZone)
-    }
-    else if (this.teamDefense.isPlayerInTeam(player)) {
-      this.checkPlayerForOppositeTeamBaseBounds(player, this.teamOffenseBaseZone)
+    for (team in this.allTeams) {
+      if (team.isPlayerInTeam(player))
+        continue
+
+      this.checkPlayerForOppositeTeamBaseBounds(player, team.exclusiveZone)
     }
   }
 

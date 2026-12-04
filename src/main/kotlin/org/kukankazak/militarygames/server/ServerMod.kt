@@ -13,7 +13,7 @@ import net.minecraftforge.fml.LogicalSide
 import net.minecraftforge.fml.common.Mod
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.server.commands.MainCommand
-import org.kukankazak.militarygames.server.gamemode.Game
+import org.kukankazak.militarygames.server.gamemode.KKGame
 import org.kukankazak.militarygames.server.data.players.PlayerDataController
 import java.util.UUID
 
@@ -22,7 +22,7 @@ import java.util.UUID
   bus = Mod.EventBusSubscriber.Bus.FORGE
 )
 object ServerMod {
-  var theGame: Game? = null
+  var theGame: KKGame? = null
 
   private val previousPlayerPositions = mutableMapOf<UUID, Vec3>()
 
@@ -35,7 +35,7 @@ object ServerMod {
       throw IllegalStateException("Game already exists")
     }
 
-    this.theGame = Game(event.server)
+    this.theGame = KKGame(event.server)
   }
 
   @SubscribeEvent

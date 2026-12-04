@@ -5,26 +5,39 @@ import net.minecraft.network.chat.Component
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.scores.PlayerTeam
+import org.joml.Vector3d
 import org.kukankazak.militarygames.common.*
+import org.kukankazak.militarygames.common.zones.Zone
 import org.kukankazak.militarygames.server.data.teams.ServerTeamSyncData
 
-class TeamState(
+class KKTeam(
   private val server: MinecraftServer,
 
-  //
   // What team is it
-  //
   val teamSide: TeamSide,
 
-  //
   // Human name of the team
-  //
   val displayName: String,
 
-  //
   // Color of the team
-  //
-  val color: ChatFormatting
+  val color: ChatFormatting,
+
+  // Zone that other teams cannot enter
+  val exclusiveZone: Zone,
+
+  // Spawn position and rotation
+  val spawnPos: Vector3d,
+  val spawnYaw: Float,
+
+  // Zone in which shop is available
+  val shopZone: Zone,
+
+  // Spawn position and rotation for vehicles bought in the shop
+  val vehiclesSpawnPos: Vector3d,
+  val vehiclesSpawnYaw: Float,
+
+  // Zone that must be empty for bought vehicles to spawn
+  val vehiclesSpawnZone: Zone
 ) {
   var money: Double = INITIAL_TEAM_BUDGET
   var income: Double = INITIAL_TEAM_INCOME

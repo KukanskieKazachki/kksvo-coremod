@@ -4,14 +4,13 @@ import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.vehicle.Boat
 import net.minecraftforge.registries.ForgeRegistries
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
-import org.kukankazak.militarygames.server.gamemode.Game
-import org.kukankazak.militarygames.server.gamemode.TeamState
+import org.kukankazak.militarygames.server.gamemode.KKGame
+import org.kukankazak.militarygames.server.gamemode.KKTeam
+import kotlin.math.pow
 
 class VehicleShopProductGiver(
   private val vehicleId: ResourceLocation
@@ -21,8 +20,8 @@ class VehicleShopProductGiver(
 
   override fun giveToPlayer(
     player: ServerPlayer,
-    game: Game,
-    playersTeam: TeamState,
+    game: KKGame,
+    playersTeam: KKTeam,
     quantity: Int
   ): ShopPurchaseResponseS2CPacket {
     val entityType = ForgeRegistries.ENTITY_TYPES.getValue(this.vehicleId)
@@ -32,19 +31,19 @@ class VehicleShopProductGiver(
           .withStyle(ChatFormatting.RED)
       )
 
-    val teamSide = playersTeam.teamSide
-
-    val vehicleSpawnPoint =
-      if (teamSide == TeamSide.OFFENSE) { game.teamOffenseVehicleSpawnPoint } else { game.teamDefenseVehicleSpawnPoint }
-    val vehicleSpawnYaw =
-      if (teamSide == TeamSide.OFFENSE) { game.teamOffenseVehicleSpawnYaw } else { game.teamDefenseVehicleSpawnYaw }
-    val vehicleSpawnZone =
-      if (teamSide == TeamSide.OFFENSE) { game.teamOffenseVehicleSpawnZone } else { game.teamDefenseVehicleSpawnZone }
+    val vehicleSpawnPos = playersTeam.vehiclesSpawnPos
+    val vehicleSpawnYaw = playersTeam.vehiclesSpawnYaw
+    val vehicleSpawnZone = playersTeam.vehiclesSpawnZone
 
     val server = game.getServer()
     val level = server.overworld()
 
+    val checkedVehicleSpawnRadius = 30.0
+
     for (entity in level.allEntities) {
+      if (entity.distanceToSqr(vehicleSpawnPos.x, vehicleSpawnPos.y, vehicleSpawnPos.z) > checkedVehicleSpawnRadius.pow(2))
+        continue
+
       if (
         vehicleSpawnZone.isPointInZone(entity.x, entity.y, entity.z) ||
         // Horrifying solution but works n idc enough
@@ -72,7 +71,7 @@ class VehicleShopProductGiver(
           .withStyle(ChatFormatting.RED)
       )
 
-    entity.moveTo(vehicleSpawnPoint.x, vehicleSpawnPoint.y, vehicleSpawnPoint.z, vehicleSpawnYaw, 0.0f)
+    entity.moveTo(vehicleSpawnPos.x, vehicleSpawnPos.y, vehicleSpawnPos.z, vehicleSpawnYaw, 0.0f)
     entity.addTag(TheMod.MOD_ID + ":purchased_vehicle")
 
     val success = level.addFreshEntity(entity)
