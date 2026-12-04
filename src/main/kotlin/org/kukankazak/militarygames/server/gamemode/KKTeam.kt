@@ -2,6 +2,7 @@ package org.kukankazak.militarygames.server.gamemode
 
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.scores.PlayerTeam
@@ -37,7 +38,19 @@ class KKTeam(
   val vehiclesSpawnYaw: Float,
 
   // Zone that must be empty for bought vehicles to spawn
-  val vehiclesSpawnZone: Zone
+  val vehiclesSpawnZone: Zone,
+
+  // Frequency to set on radio transceivers
+  val radioFrequency: String,
+
+  // Packed image to use for a team dog tag. Image is 16x16 pixels. Each pixel encoded by 4 bits.
+  // Each byte encodes 2 pixels. Pixels are arranged by COLUMNS, not ROWS (i.e. first 8 bytes
+  // represent the first COLUMN, not the first ROW). In each column pixels are placed from top to
+  // bottom. Total array size must be exactly 128.
+  val dogTagImage: Array<UByte>,
+
+  val helmetItemId: ResourceLocation,
+  val armorItemId: ResourceLocation
 ) {
   var money: Double = INITIAL_TEAM_BUDGET
   var income: Double = INITIAL_TEAM_INCOME

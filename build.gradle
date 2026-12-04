@@ -132,6 +132,8 @@ def replaceProperties = [
   minecraft_version_range: minecraft_version_range,
   forge_version_range: forge_version_range,
   kff_version_range: kff_version_range,
+  curios_version: curios_version,
+  curios_version_range: curios_version_range,
 
   mod_id: mod_id,
   mod_version: mod_version,
