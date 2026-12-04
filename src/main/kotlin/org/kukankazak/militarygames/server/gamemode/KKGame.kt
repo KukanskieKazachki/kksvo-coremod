@@ -7,6 +7,8 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.level.GameRules
+import net.minecraft.world.level.GameType
 import net.minecraft.world.phys.Vec3
 import org.joml.Vector3d
 import org.kukankazak.militarygames.TheMod
@@ -33,12 +35,13 @@ class KKGame {
 
   private val teams: List<KKTeam>
 
-  private val victoryStatusBar: CustomBossEvent
+  private val mapZone: Zone
+  private val spectatorsSpawnPos: Vector3d
+  private val spectatorsSpawnYaw: Float
+  private val capturePointZone: Zone
 
   private var gameIsActive: Boolean = false
-
-  private val gameMapZone: Zone
-  private val capturePointZone: Zone
+  private val victoryStatusBar: CustomBossEvent
 
   constructor(server: MinecraftServer) {
     this.server = server
@@ -82,7 +85,7 @@ class KKGame {
     assert(this.teams.distinctBy { it.teamSide }.size == this.teams.size)
     assert(this.teams.size == TeamSide.entries.size)
 
-    this.gameMapZone = PolygonZone(listOf(
+    this.mapZone = PolygonZone(listOf(
       Vector3d( 365.0, 200.0,  -788.0),
       Vector3d( 811.0, 200.0,  -788.0),
       Vector3d( 811.0, 200.0,  -706.0),
@@ -106,6 +109,9 @@ class KKGame {
       Vector3d( 322.0, 200.0, -1408.0),
       Vector3d( 365.0, 200.0, -1408.0),
     ))
+
+    this.spectatorsSpawnPos = Vector3d(937.5, 170.0, -1517.5)
+    this.spectatorsSpawnYaw = -90.0f
 
     this.capturePointZone = CombinationZone(listOf(
       VerticalSliceZone(
@@ -237,6 +243,7 @@ class KKGame {
       ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "victory_status"),
       Component.empty()
     )
+    this.updateVictoryStatusBar()
 
     this.teams.forEach { team -> team.initializeVanillaTeam() }
   }
@@ -248,6 +255,98 @@ class KKGame {
   fun startGame() {
     if (this.gameIsActive)
       return
+
+    for (player in this.server.playerList.players) {
+      val playersTeam = this.getPlayersTeam(player)
+
+      if (playersTeam == null) {
+        player.setGameMode(GameType.SPECTATOR)
+        player.moveTo(this.spectatorsSpawnPos.x, this.spectatorsSpawnPos.y, this.spectatorsSpawnPos.z,
+          this.spectatorsSpawnYaw, 0.0f)
+        player.deltaMovement = Vec3.ZERO
+      }
+      else {
+        player.setGameMode(GameType.SURVIVAL)
+        player.health = player.maxHealth
+        player.foodData.foodLevel = 20
+        player.foodData.setExhaustion(0.0f)
+        player.foodData.setSaturation(20.0f)
+        player.inventory.clearContent()
+        player.moveTo(playersTeam.spawnPos.x, playersTeam.spawnPos.y, playersTeam.spawnPos.z,
+          playersTeam.spawnYaw, 0.0f)
+        player.deltaMovement = Vec3.ZERO
+      }
+    }
+
+    val newGameRules = mapOf<GameRules.Key<*>, Any>(
+      GameRules.RULE_DOFIRETICK                       to true,  // doFireTick
+      GameRules.RULE_MOBGRIEFING                      to true,  // mobGriefing
+      GameRules.RULE_KEEPINVENTORY                    to false, // keepInventory
+      GameRules.RULE_DOMOBSPAWNING                    to false, // doMobSpawning
+      GameRules.RULE_DOMOBLOOT                        to true,  // doMobLoot
+      GameRules.RULE_DOBLOCKDROPS                     to true,  // doTileDrops
+      GameRules.RULE_DOENTITYDROPS                    to true,  // doEntityDrops
+      GameRules.RULE_NATURAL_REGENERATION             to false, // naturalRegeneration
+      GameRules.RULE_DAYLIGHT                         to false, // doDaylightCycle
+      GameRules.RULE_LOGADMINCOMMANDS                 to false, // logAdminCommands
+      GameRules.RULE_SHOWDEATHMESSAGES                to false, // showDeathMessages
+      GameRules.RULE_RANDOMTICKING                    to 3,     // randomTickSpeed
+      GameRules.RULE_SENDCOMMANDFEEDBACK              to true,  // sendCommandFeedback
+      GameRules.RULE_REDUCEDDEBUGINFO                 to false, // reducedDebugInfo
+      GameRules.RULE_SPECTATORSGENERATECHUNKS         to true,  // spectatorsGenerateChunks
+      GameRules.RULE_SPAWN_RADIUS                     to 0,     // spawnRadius
+      GameRules.RULE_DISABLE_ELYTRA_MOVEMENT_CHECK    to false, // disableElytraMovementCheck
+      GameRules.RULE_MAX_ENTITY_CRAMMING              to 24,    // maxEntityCramming
+      GameRules.RULE_WEATHER_CYCLE                    to false, // doWeatherCycle
+      GameRules.RULE_LIMITED_CRAFTING                 to false, // doLimitedCrafting
+      GameRules.RULE_ANNOUNCE_ADVANCEMENTS            to false, // announceAdvancements
+      GameRules.RULE_DISABLE_RAIDS                    to true,  // disableRaids
+      GameRules.RULE_DOINSOMNIA                       to false, // doInsomnia
+      GameRules.RULE_DO_IMMEDIATE_RESPAWN             to true,  // doImmediateRespawn
+      GameRules.RULE_DROWNING_DAMAGE                  to true,  // drowningDamage
+      GameRules.RULE_FALL_DAMAGE                      to true,  // fallDamage
+      GameRules.RULE_FIRE_DAMAGE                      to true,  // fireDamage
+      GameRules.RULE_FREEZE_DAMAGE                    to true,  // freezeDamage
+      GameRules.RULE_DO_PATROL_SPAWNING               to false, // doPatrolSpawning
+      GameRules.RULE_DO_TRADER_SPAWNING               to false, // doTraderSpawning
+      GameRules.RULE_DO_WARDEN_SPAWNING               to false, // doWardenSpawning
+      GameRules.RULE_FORGIVE_DEAD_PLAYERS             to true,  // forgiveDeadPlayers
+      GameRules.RULE_UNIVERSAL_ANGER                  to false, // universalAnger
+      GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE      to 101,   // playersSleepingPercentage
+      GameRules.RULE_BLOCK_EXPLOSION_DROP_DECAY       to true,  // blockExplosionDropDecay
+      GameRules.RULE_MOB_EXPLOSION_DROP_DECAY         to true,  // mobExplosionDropDecay
+      GameRules.RULE_TNT_EXPLOSION_DROP_DECAY         to false, // tntExplosionDropDecay
+      GameRules.RULE_SNOW_ACCUMULATION_HEIGHT         to 1,     // snowAccumulationHeight
+      GameRules.RULE_WATER_SOURCE_CONVERSION          to true,  // waterSourceConversion
+      GameRules.RULE_LAVA_SOURCE_CONVERSION           to false, // lavaSourceConversion
+      GameRules.RULE_GLOBAL_SOUND_EVENTS              to true,  // globalSoundEvents
+      GameRules.RULE_DO_VINES_SPREAD                  to true,  // doVinesSpread
+    )
+
+    val serverGameRules = this.server.gameRules
+    newGameRules.forEach {
+      val rule = serverGameRules.getRule(it.key)
+      val value = it.value
+
+      when (rule) {
+        is GameRules.BooleanValue -> {
+          require(value is Boolean)
+          rule.set(value, this.server)
+        }
+
+        is GameRules.IntegerValue -> {
+          require(value is Int)
+          rule.set(value, this.server)
+        }
+      }
+    }
+
+    val overworld = this.server.overworld()
+    overworld.dayTime = 13400
+    overworld.setWeatherParameters(0, Int.MAX_VALUE, true, false)
+
+    this.doNetworkSync(force = true)
+
     this.gameIsActive = true
   }
 
@@ -259,12 +358,14 @@ class KKGame {
     val sender = this.getTeamBySide(target.teamSide.getOpposite())
     target.victoryPoints += points
     sender.victoryPoints -= points
+    this.updateVictoryStatusBar()
   }
 
   fun takeVictoryPoints(target: KKTeam, points: Int) {
     val receiver = this.getTeamBySide(target.teamSide.getOpposite())
     receiver.victoryPoints += points
     target.victoryPoints -= points
+    this.updateVictoryStatusBar()
   }
 
   fun getPlayersTeam(player: Player): KKTeam? {
@@ -311,12 +412,13 @@ class KKGame {
   }
 
   fun tick() {
-    //
-    // FIXME: Don't update this shit each fucking tick
-    //
-    this.updateVictoryStatusBar()
-
     for (player in this.server.playerList.players) {
+      if (this.gameIsActive) {
+        player.foodData.foodLevel = 20
+        player.foodData.setExhaustion(0.0f)
+        player.foodData.setSaturation(20.0f)
+      }
+
       val playerVars = PlayerDataController.getPlayerVars(player)
 
       if (playerVars.isInsideCapturePoint) {
@@ -381,11 +483,11 @@ class KKGame {
 
       val position = vehicle.position()
 
-      if (this.gameMapZone.isPointInZone(position.x, position.y, position.z)) {
+      if (this.mapZone.isPointInZone(position.x, position.y, position.z)) {
         return
       }
 
-      val destination = this.gameMapZone.findClosestPointInside(
+      val destination = this.mapZone.findClosestPointInside(
         position.x,
         position.y,
         position.z,
@@ -441,8 +543,8 @@ class KKGame {
     // Player is on foot.
     //
 
-    if (!this.gameMapZone.isPointInZone(playerPosition.x, playerPosition.y, playerPosition.z)) {
-      val destination = this.gameMapZone.findClosestPointInside(
+    if (!this.mapZone.isPointInZone(playerPosition.x, playerPosition.y, playerPosition.z)) {
+      val destination = this.mapZone.findClosestPointInside(
         playerPosition.x,
         playerPosition.y,
         playerPosition.z,
@@ -571,6 +673,9 @@ class KKGame {
   }
 
   fun processPlayerDeath(player: ServerPlayer) {
+    if (!this.gameIsActive)
+      return
+
     val playersTeam = this.getPlayersTeam(player) ?: return
     this.takeVictoryPoints(playersTeam, PLAYER_KILL_REWARD)
   }
