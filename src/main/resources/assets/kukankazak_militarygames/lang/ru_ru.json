@@ -5,6 +5,7 @@
   "militarygames.shop.total_cost": "Стоимость",
   "militarygames.shop.purchase_button_text": "КУПИТЬ",
   "militarygames.shop.purchase_response.failure.not_enough_money": "Недостаточно средств",
+  "militarygames.shop.purchase_response.failure.outside_shop_zone": "Магазин доступен только на базе",
   "militarygames.shop.purchase_response.failure.invalid_shop_item_id": "Данного продукта нет на сервере. Обновите мод",
   "militarygames.shop.purchase_response.failure.invalid_team": "Данный продукт не доступен для вашей команды. Обновите мод",
   "militarygames.shop.purchase_response.failure.invalid_mc_item_id": "Неверный ID предмета на сервере, или необходимые моды не установлены",

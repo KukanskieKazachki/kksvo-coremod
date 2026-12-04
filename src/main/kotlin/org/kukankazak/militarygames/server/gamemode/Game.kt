@@ -47,11 +47,13 @@ class Game {
   val teamOffenseVehicleSpawnPoint: Vec3
   val teamOffenseVehicleSpawnYaw: Float
   val teamOffenseVehicleSpawnZone: Zone
+  val teamOffenseShopZone: Zone
 
   private val teamDefenseSpawnPoint: Vec3
   val teamDefenseVehicleSpawnPoint: Vec3
   val teamDefenseVehicleSpawnYaw: Float
   val teamDefenseVehicleSpawnZone: Zone
+  val teamDefenseShopZone: Zone
 
   constructor(server: MinecraftServer) {
     this.server = server
@@ -228,6 +230,10 @@ class Game {
       441.0, 48.0, -905.0,
       458.0, 60.0, -896.0
     )
+    this.teamOffenseShopZone = CubicZone(
+      409.0, 39.0, -963.0,
+      472.0, 49.0, -894.0
+    )
 
     this.teamDefenseSpawnPoint = Vec3(1251.5, 49.0, -2021.5)
     this.teamDefenseVehicleSpawnPoint = Vec3(1246.5, 50.0, -2007.5)
@@ -235,6 +241,10 @@ class Game {
     this.teamDefenseVehicleSpawnZone = CubicZone(
       1255.0, 39.0, -2012.0,
       1238.0, 51.0, -2003.0
+    )
+    this.teamDefenseShopZone = CubicZone(
+      1203.0, 48.0, -2041.0,
+      1259.0, 58.0, -2002.0
     )
   }
 
