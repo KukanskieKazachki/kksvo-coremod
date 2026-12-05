@@ -63,7 +63,7 @@ object ShopProductGivers {
       ResourceLocation.fromNamespaceAndPath("superbwarfare", "svd"),
       CompoundTag().apply {
         put("Attachments", CompoundTag().apply {
-          putInt("Barrel", 2)
+          putInt("Barrel", 0)
           putInt("Scope", 3)
           putInt("Magazine", 0)
         })

@@ -90,6 +90,15 @@ object ServerMod {
   }
 
   @SubscribeEvent
+  fun onPlayerRespawn(event: PlayerEvent.PlayerRespawnEvent) {
+    if (event.isEndConquered) return
+    val entity = event.entity
+    if (entity is ServerPlayer) {
+      this.theGame?.processPlayerRespawn(entity)
+    }
+  }
+
+  @SubscribeEvent
   fun onPlayerLogIn(event: PlayerEvent.PlayerLoggedInEvent) {
     val entity = event.entity
     if (entity is ServerPlayer) {

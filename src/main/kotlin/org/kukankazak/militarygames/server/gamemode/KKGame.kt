@@ -918,6 +918,13 @@ class KKGame {
     this.takeVictoryPoints(playersTeam, PLAYER_KILL_REWARD)
   }
 
+  fun processPlayerRespawn(player: ServerPlayer) {
+    if (!this.gameIsActive)
+      return
+
+    this.setupPlayersInventory(player)
+  }
+
   fun syncTeamDataWithPlayer(player: ServerPlayer) {
     val team = this.getPlayersTeam(player) ?: return
     val syncData = team.syncData
