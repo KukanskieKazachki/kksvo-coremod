@@ -1,7 +1,9 @@
 package org.kukankazak.militarygames.server.gamemode.shop
 
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
 import net.minecraft.resources.ResourceLocation
+import org.kukankazak.militarygames.common.shop.ShopIconItem
 
 object ShopProductGivers {
   private val giversMap = mapOf<String, ShopProductGiver>(
@@ -203,6 +205,51 @@ object ShopProductGivers {
       }
     ),
 
+    "flag_ru" to ItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("minecraft", "blue_banner"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          put("Patterns", ListTag().apply {
+            add(CompoundTag().apply {
+              putString("Pattern", "ts")
+              putInt("Color", 0)
+            })
+            add(CompoundTag().apply {
+              putString("Pattern", "bs")
+              putInt("Color", 14)
+            })
+          })
+
+          put("display", CompoundTag().apply {
+            putString("Name", "{\"text\":\"Флаг России\",\"italic\":false}")
+          })
+
+          putInt("HideFlags", 32)
+        })
+      }
+    ),
+
+    "flag_ua" to ItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("minecraft", "yellow_banner"),
+      CompoundTag().apply {
+        put("BlockEntityTag", CompoundTag().apply {
+          put("Patterns", ListTag().apply {
+            add(CompoundTag().apply {
+              putString("Pattern", "hh")
+              putInt("Color", 11)
+            })
+          })
+
+          put("display", CompoundTag().apply {
+            putString("Name", "{\"text\":\"Флаг Украины\",\"italic\":false}")
+          })
+
+          putInt("HideFlags", 32)
+        })
+      }
+    ),
+
+    "scaffolding" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("minecraft", "scaffolding")),
     "acacia_planks" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("minecraft", "acacia_planks")),
     "sandbag" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "sandbag")),
     "netherite_block" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("minecraft", "netherite_block")),
