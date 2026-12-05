@@ -80,6 +80,10 @@ minecraft {
 }
 
 repositories {
+  flatDir {
+    dirs "libs"
+  }
+
   maven {
     name = "Kotlin for Forge"
     url = "https://thedarkcolour.github.io/KotlinForForge/"
@@ -125,7 +129,7 @@ dependencies {
 
   annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 
-  implementation fg.deobf("maven.modrinth:Cd3DYqzn:81Iyv9ao")
+  implementation fg.deobf("maven.modrinth:Cd3DYqzn:81Iyv9ao") // superb warfare
 }
 
 mixin {

@@ -490,7 +490,7 @@ class ShopScreen(
 
     val activeItem = this.activeItem
     if (activeItem != null) {
-      val nameScale = 2.0
+      val nameScale = 1.5
 
       graphicsTranslateAndScale(graphics,
         this.shopItemInfoLeft,

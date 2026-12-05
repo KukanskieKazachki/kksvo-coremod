@@ -43,18 +43,160 @@ object ShopIcons {
     "mortar_shell" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell")),
     "mortar_shell_wp" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell_wp")),
     "mortar_shell_smoke" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell_smoke")),
-    "m2" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "empl_m2")),
-    "dshk" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "empl_dshk")),
-    "mg3" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "empl_mg3")),
+
+    "m2" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "empl_m2"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 20.0,
+        translateY = 26.0,
+        translateZ = 100.0,
+        scaleX = 20.0f,
+        scaleY = 20.0f,
+        scaleZ = 20.0f,
+        pitch = 0.0f,
+        yaw = -25.0f,
+      )
+    },
+
+    "dshk" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "empl_dshk"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 23.0,
+        translateY = 31.0,
+        translateZ = 100.0,
+        scaleX = 15.0f,
+        scaleY = 15.0f,
+        scaleZ = 15.0f,
+        pitch = 0.0f,
+        yaw = -35.0f,
+      )
+    },
+
+    "mg3" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "empl_mg3"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 20.0,
+        translateY = 26.0,
+        translateZ = 100.0,
+        scaleX = 20.0f,
+        scaleY = 20.0f,
+        scaleZ = 20.0f,
+        pitch = 0.0f,
+        yaw = -40.0f,
+      )
+    },
+
     "mortar" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_deployer")),
-    "type63" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "type_63")),
-    "tow" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "tow")),
-    "kornet" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "empl_kornet")),
-    "mk19" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "empl_mk19")),
-    "ags17" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "empl_ags17")),
+
+    "type63" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "type_63"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.5,
+        translateY = 29.0,
+        translateZ = 100.0,
+        scaleX = 15.0f,
+        scaleY = 15.0f,
+        scaleZ = 15.0f,
+        pitch = 0.0f,
+        yaw = -8.0f,
+      )
+    },
+
+    "tow" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "tow"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.5,
+        translateY = 29.0,
+        translateZ = 100.0,
+        scaleX = 16.0f,
+        scaleY = 16.0f,
+        scaleZ = 16.0f,
+        pitch = 0.0f,
+        yaw = -35.0f,
+      )
+    },
+
+    "kornet" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "empl_kornet"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 19.0,
+        translateY = 30.0,
+        translateZ = 100.0,
+        scaleX = 16.0f,
+        scaleY = 16.0f,
+        scaleZ = 16.0f,
+        pitch = 10.0f,
+        yaw = -50.0f,
+      )
+    },
+
+    "mk19" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "empl_mk19"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 20.5,
+        translateY = 25.5,
+        translateZ = 100.0,
+        scaleX = 16.0f,
+        scaleY = 16.0f,
+        scaleZ = 16.0f,
+        pitch = 0.0f,
+        yaw = -65.0f,
+      )
+    },
+
+    "ags17" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "empl_ags17"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 20.5,
+        translateY = 25.5,
+        translateZ = 100.0,
+        scaleX = 16.0f,
+        scaleY = 16.0f,
+        scaleZ = 16.0f,
+        pitch = 0.0f,
+        yaw = -65.0f,
+      )
+    },
+
     "spg9" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("dragonrise_reforge", "spg9")),
-    "stugna_p_launcher" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "stugna_launcher")),
-    "stugna_p_control_panel" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("fcp", "stugna_controller")),
+
+    "stugna_p_launcher" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "stugna_launcher"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.5,
+        translateY = 28.0,
+        translateZ = 100.0,
+        scaleX = 16.0f,
+        scaleY = 16.0f,
+        scaleZ = 16.0f,
+        pitch = 0.0f,
+        yaw = -45.0f,
+      )
+    },
+
+    "stugna_p_control_panel" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("fcp", "stugna_controller"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.5,
+        translateY = 26.0,
+        translateZ = 100.0,
+        scaleX = 23.0f,
+        scaleY = 23.0f,
+        scaleZ = 23.0f,
+        pitch = -15.0f,
+        yaw = -195.0f,
+      )
+    },
 
     "flag_ru" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("minecraft", "blue_banner"),
       CompoundTag().apply {
@@ -122,13 +264,111 @@ object ShopIcons {
     "ptkm1r" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "ptkm_1r")),
     "c4" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "c4_bomb")),
     "detonator" to ShopIconItem(ResourceLocation.fromNamespaceAndPath("superbwarfare", "detonator")),
-    "sodayo" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "sodayo_pick_up")),
-    "lav150" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "lav_150")),
-    "bradley" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "bradley")),
-    "bmp2" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "bmp_2")),
-    "abrams" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "m_1a_2")),
-    "t90a" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "t_90a")),
-    "archer" to ShopIconEntity(ResourceLocation.fromNamespaceAndPath("superbwarfare", "fh_77bw")),
+
+    "sodayo" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "sodayo_pick_up"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 23.0,
+        translateY = 27.0,
+        translateZ = 100.0,
+        scaleX = 8.0f,
+        scaleY = 8.0f,
+        scaleZ = 8.0f,
+        pitch = 15f,
+        yaw = 15.0f,
+      )
+    },
+
+    "lav150" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "lav_150"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.0,
+        translateY = 30.0,
+        translateZ = 100.0,
+        scaleX = 8.0f,
+        scaleY = 8.0f,
+        scaleZ = 8.0f,
+        pitch = 15f,
+        yaw = 15.0f,
+      )
+    },
+
+    "bradley" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "bradley"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 22.0,
+        translateY = 27.0,
+        translateZ = 100.0,
+        scaleX = 5.5f,
+        scaleY = 5.5f,
+        scaleZ = 5.5f,
+        pitch = 15f,
+        yaw = 15.0f,
+      )
+    },
+
+    "bmp2" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "bmp_2"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 23.0,
+        translateY = 26.0,
+        translateZ = 100.0,
+        scaleX = 5.5f,
+        scaleY = 5.5f,
+        scaleZ = 5.5f,
+        pitch = 15f,
+        yaw = 15.0f,
+      )
+    },
+
+    "abrams" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "m_1a_2"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.0,
+        translateY = 27.0,
+        translateZ = 100.0,
+        scaleX = 5.0f,
+        scaleY = 5.0f,
+        scaleZ = 5.0f,
+        pitch = 15f,
+        yaw = 15.0f,
+      )
+    },
+
+    "t90a" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "t_90a"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.0,
+        translateY = 24.0,
+        translateZ = 100.0,
+        scaleX = 5.0f,
+        scaleY = 5.0f,
+        scaleZ = 5.0f,
+        pitch = 15f,
+        yaw = 15.0f,
+      )
+    },
+
+    "archer" to ShopIconEntity(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "fh_77bw"),
+    ) {
+      EntityDrawingParameters(
+        translateX = 21.0,
+        translateY = 30.0,
+        translateZ = 100.0,
+        scaleX = 4.0f,
+        scaleY = 4.0f,
+        scaleZ = 4.0f,
+        pitch = 10.0f,
+        yaw = 15.0f,
+      )
+    },
   )
 
   fun getIconByItemId(id: String): ShopIcon {
