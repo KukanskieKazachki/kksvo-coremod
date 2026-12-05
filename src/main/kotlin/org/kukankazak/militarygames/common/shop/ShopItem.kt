@@ -18,10 +18,7 @@ data class ShopItem(
   val uses: Set<String>,
 
   // What teams are allowed to buy it
-  val teams: Set<TeamSide>,
-
-  var iconIsEntity: Boolean,
-  var iconItemOrEntityId: ResourceLocation
+  val teams: Set<TeamSide>
 ) {
   fun getNameComponent(): Component {
     return Component.translatable("militarygames.shop.item.${this.id}.name")

@@ -19,9 +19,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 100.0,
       uses = setOf("pistol_ammo_box"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "mp_443")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -29,9 +27,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 200.0,
       uses = setOf("pistol_ammo_box"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "glock_17")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -39,9 +35,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 75.0,
       uses = setOf("pistol_ammo_box"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "m_1911")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -49,9 +43,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 1000.0,
       uses = setOf("rifle_ammo_box"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "ak_12")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -59,9 +51,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 1000.0,
       uses = setOf("rifle_ammo_box"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "m_4")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -69,9 +59,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 700.0,
       uses = setOf("shotgun_ammo_box"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "m_870")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -79,9 +67,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 2500.0,
       uses = setOf("rifle_ammo_box"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "rpk")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -89,9 +75,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 1800.0,
       uses = setOf("sniper_ammo_box"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "svd")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -99,9 +83,7 @@ object ShopCatalog {
       category = ShopCategory.WEAPONS,
       cost = 3000.0,
       uses = setOf("rpg_rocket_yasin_105_tbg","rpg_rocket_pg_7vm"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "rpg")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -109,9 +91,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 30.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "handgun_ammo_box")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -119,9 +99,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 60.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "rifle_ammo_box")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -129,9 +107,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 40.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "shotgun_ammo_box")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -139,9 +115,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "sniper_ammo_box")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -149,9 +123,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 4.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "heavy_ammo")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -159,9 +131,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 15.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "grenade_40mm")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -169,9 +139,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 10.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "vehicle_smoke_ammo")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -179,9 +147,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_anti_air_missile")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -189,9 +155,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_anti_ground_missile")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -199,9 +163,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "small_shell_ap")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -209,9 +171,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "small_shell_he")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -219,9 +179,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 100.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "small_shell_gs")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -229,9 +187,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 150.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_shell_ap")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -239,9 +195,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "large_shell_ap")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -249,9 +203,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "large_shell_he")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -259,9 +211,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "large_shell_cm")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -269,9 +219,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "large_shell_gs")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -279,9 +227,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "large_shell_wp")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -289,9 +235,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_rocket_ap")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -299,9 +243,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_rocket_he")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -309,9 +251,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_rocket_cm")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -319,9 +259,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 120.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "rpg_rocket_tbg")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -329,9 +267,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 120.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "rpg_rocket_standard")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -339,9 +275,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 50.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -349,9 +283,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 70.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell_wp")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -359,9 +291,7 @@ object ShopCatalog {
       category = ShopCategory.AMMUNITION,
       cost = 20.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_shell_smoke")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -369,9 +299,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 2000.0,
       uses = setOf("heavy_ammo"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "empl_m2")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -379,9 +307,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 2000.0,
       uses = setOf("heavy_ammo"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "empl_dshk")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -389,9 +315,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 3000.0,
       uses = setOf("rifle_ammo_box"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "empl_mg3")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -399,9 +323,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 500.0,
       uses = setOf("mortar_shell","mortar_shell_wp","mortar_shell_smoke"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "mortar_deployer")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -409,9 +331,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
       uses = setOf("medium_rocket_ap","medium_rocket_he","medium_rocket_cm"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "type_63")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -419,9 +339,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 8000.0,
       uses = setOf("medium_anti_ground_missile"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "tow")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -429,9 +347,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 8000.0,
       uses = setOf("medium_anti_ground_missile"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "empl_kornet")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -439,9 +355,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
       uses = setOf("grenade40mm"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "empl_mk19")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -449,9 +363,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 5000.0,
       uses = setOf("grenade40mm"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "empl_ags17")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -459,9 +371,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 4000.0,
       uses = setOf("medium_shell_ap"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("dragonrise_reforge", "spg9")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -469,9 +379,7 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 3000.0,
       uses = setOf("medium_anti_ground_missile","stugna_p_control_panel"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "stugna_launcher")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -479,9 +387,31 @@ object ShopCatalog {
       category = ShopCategory.DEPLOYABLE,
       cost = 9000.0,
       uses = setOf("stugna_p_launcher"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("fcp", "stugna_controller")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
+    ),
+
+    ShopItem(
+      id = "flag_ru",
+      category = ShopCategory.BLOCKS,
+      cost = 0.1,
+      uses = emptySet(),
+      teams = setOf(TeamSide.OFFENSE)
+    ),
+
+    ShopItem(
+      id = "flag_ua",
+      category = ShopCategory.BLOCKS,
+      cost = 0.1,
+      uses = emptySet(),
+      teams = setOf(TeamSide.DEFENSE)
+    ),
+
+    ShopItem(
+      id = "scaffolding",
+      category = ShopCategory.BLOCKS,
+      cost = 0.25,
+      uses = emptySet(),
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -489,9 +419,7 @@ object ShopCatalog {
       category = ShopCategory.BLOCKS,
       cost = 0.5,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("minecraft", "acacia_planks")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -499,9 +427,7 @@ object ShopCatalog {
       category = ShopCategory.BLOCKS,
       cost = 10.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "sandbag")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -509,9 +435,7 @@ object ShopCatalog {
       category = ShopCategory.BLOCKS,
       cost = 100.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("minecraft", "netherite_block")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -519,9 +443,7 @@ object ShopCatalog {
       category = ShopCategory.BLOCKS,
       cost = 5.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "barbed_wire")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -529,9 +451,7 @@ object ShopCatalog {
       category = ShopCategory.BLOCKS,
       cost = 5.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "dragon_teeth")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -539,9 +459,7 @@ object ShopCatalog {
       category = ShopCategory.BLOCKS,
       cost = 1000.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "charging_station")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -549,9 +467,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 5.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "armor_plate")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -559,9 +475,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 5.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medical_kit")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -569,9 +483,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 500.0,
       uses = setOf("monitor","mortar_shell","rgo_grenade","c4"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "drone")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -579,9 +491,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 250.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "monitor")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -589,9 +499,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 2.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "defuser")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -599,9 +507,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 10.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "battery")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -609,9 +515,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 50.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "small_battery_pack")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -619,9 +523,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 500.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "medium_battery_pack")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -629,9 +531,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 2000.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "large_battery_pack")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -639,9 +539,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 2.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "towline")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -649,9 +547,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 10.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "hand_grenade")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -659,9 +555,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 20.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "rgo_grenade")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -669,9 +563,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 7.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "m18_smoke_grenade")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -679,9 +571,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 100.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "claymore_mine")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -689,9 +579,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 200.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "blu_43_mine")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -699,9 +587,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 500.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "tm_62")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -709,9 +595,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 500.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "ptkm_1r")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -719,9 +603,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 1000.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "c4_bomb")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -729,9 +611,7 @@ object ShopCatalog {
       category = ShopCategory.OTHER,
       cost = 2.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = false,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "detonator")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -739,9 +619,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 2000.0,
       uses = emptySet(),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "sodayo_pick_up")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -749,9 +627,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 20000.0,
       uses = setOf("small_shell_ap","small_shell_he","small_shell_gs","rifle_ammo_box","vehicle_smoke"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "lav_150")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -759,9 +635,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 60000.0,
       uses = setOf("small_shell_ap","small_shell_he","small_shell_gs","rifle_ammo_box","medium_anti_ground_missile","vehicle_smoke"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "bradley")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -769,9 +643,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 60000.0,
       uses = setOf("small_shell_ap","small_shell_he","small_shell_gs","rifle_ammo_box","medium_anti_ground_missile","vehicle_smoke"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "bmp_2")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -779,9 +651,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 150000.0,
       uses = setOf("large_shell_ap","large_shell_he","large_shell_cm","rifle_ammo_box","heavy_ammo","vehicle_smoke"),
-      teams = setOf(TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "m_1a_2")
+      teams = setOf(TeamSide.DEFENSE)
     ),
 
     ShopItem(
@@ -789,9 +659,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 150000.0,
       uses = setOf("large_shell_ap","large_shell_he","large_shell_cm","rifle_ammo_box","heavy_ammo","vehicle_smoke"),
-      teams = setOf(TeamSide.OFFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "t_90a")
+      teams = setOf(TeamSide.OFFENSE)
     ),
 
     ShopItem(
@@ -799,9 +667,7 @@ object ShopCatalog {
       category = ShopCategory.VEHICLES,
       cost = 200000.0,
       uses = setOf("large_shell_ap","large_shell_he","large_shell_gs","large_shell_wp","heavy_ammo"),
-      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE),
-      iconIsEntity = true,
-      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath("superbwarfare", "fh_77bw")
+      teams = setOf(TeamSide.OFFENSE,TeamSide.DEFENSE)
     ),
 
     //

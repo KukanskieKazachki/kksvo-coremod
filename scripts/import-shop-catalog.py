@@ -6,6 +6,7 @@ source = sys.argv[1]
 
 catalog_file = open("imported-shop-catalog.items-registry.generated.kt", "w+", encoding="utf-8")
 localization_file = open("imported-shop-catalog.locale_ru-ru.generated.json", "w+", encoding="utf-8")
+icons_file = open("imported-shop-catalog.icons.generated.kt", "w+", encoding="utf-8")
 
 localization_object: dict[str,str] ={}
 
@@ -66,11 +67,11 @@ for i,line in enumerate(csv.reader(open(source, newline='', encoding="utf-8"))):
     f"      category = {category},\n" +
     f"      cost = {cost},\n" +
     f"      uses = {uses_str},\n" +
-    f"      teams = setOf({','.join(team_sides)}),\n" +
-    f"      iconIsEntity = {"true" if icon_is_entity else "false"},\n" +
-    f"      iconItemOrEntityId = ResourceLocation.fromNamespaceAndPath(\"{mc_namespace}\", \"{mc_path}\")\n" +
+    f"      teams = setOf({','.join(team_sides)})\n" +
     f"    ),\n\n"
   )
+
+  icons_file.write(f"\"{id}\" to {"ShopIconEntity" if icon_is_entity else "ShopIconItem"}(ResourceLocation.fromNamespaceAndPath(\"{mc_namespace}\", \"{mc_path}\")),\n")
 
   localization_object["militarygames.shop.item." + id + ".name"] = displayName
   localization_object["militarygames.shop.item." + id + ".description"] = description
