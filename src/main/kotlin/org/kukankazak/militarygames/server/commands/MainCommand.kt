@@ -6,6 +6,7 @@ import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
 import net.minecraft.network.chat.Component
 import net.minecraft.server.level.ServerPlayer
+import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
@@ -46,7 +47,14 @@ object MainCommand {
   }
 
   private fun startGame(source: CommandSourceStack): Int {
-    ServerMod.theGame?.startGame()
+    try {
+      ServerMod.theGame?.startGame()
+    }
+    catch (error: Throwable) {
+      TheMod.LOGGER.error("Failed to start the game")
+      TheMod.LOGGER.error(error)
+      throw error
+    }
     source.sendSuccess({ Component.literal("Hello, world!") }, true)
     return 0
   }

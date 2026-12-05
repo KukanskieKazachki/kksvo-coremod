@@ -1,17 +1,16 @@
+@file:OptIn(ExperimentalUnsignedTypes::class)
+
 package org.kukankazak.militarygames.server.gamemode
 
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.IntTag
-import net.minecraft.nbt.ListTag
-import net.minecraft.nbt.Tag
+import net.minecraft.nbt.IntArrayTag
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameRules
@@ -22,20 +21,18 @@ import org.joml.Vector3d
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.common.BEING_ON_CONTROL_POINT_REWARD
 import org.kukankazak.militarygames.common.BEING_ON_CONTROL_POINT_REWARD_INTERVAL
+import org.kukankazak.militarygames.common.INITIAL_TEAM_BUDGET
+import org.kukankazak.militarygames.common.INITIAL_TEAM_INCOME
 import org.kukankazak.militarygames.common.PLAYER_KILL_REWARD
+import org.kukankazak.militarygames.common.TOTAL_VICTORY_POINTS
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.inventory.InventoryLocks
-import org.kukankazak.militarygames.common.zones.CombinationZone
-import org.kukankazak.militarygames.common.zones.CubicZone
-import org.kukankazak.militarygames.common.zones.PolygonZone
-import org.kukankazak.militarygames.common.zones.RectangleZone
-import org.kukankazak.militarygames.common.zones.VerticalSliceZone
-import org.kukankazak.militarygames.common.zones.Zone
+import org.kukankazak.militarygames.common.zones.*
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.server.data.players.PlayerDataController
+import top.theillusivec4.curios.api.CuriosApi
 import kotlin.math.atan2
 import kotlin.math.floor
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 //
@@ -74,23 +71,23 @@ class KKGame {
         vehiclesSpawnZone = CubicZone(441.0, 48.0, -905.0,
                                       458.0, 60.0, -896.0),
         radioFrequency    = "462.55",
-        dogTagImage       = arrayOf(
-          0x11u, 0x11u, 0x18u, 0x88u, 0x88u, 0x83u, 0x33u, 0x33u,
-          0x11u, 0x11u, 0x18u, 0x88u, 0x88u, 0x83u, 0x33u, 0x33u,
-          0x10u, 0x11u, 0x18u, 0x88u, 0x88u, 0x83u, 0x30u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x88u, 0x88u, 0x83u, 0x03u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x88u, 0x88u, 0x80u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x88u, 0x88u, 0x03u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x88u, 0x80u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x88u, 0x08u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x80u, 0x88u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x18u, 0x08u, 0x88u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x10u, 0x88u, 0x88u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x11u, 0x08u, 0x88u, 0x88u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x10u, 0x18u, 0x88u, 0x88u, 0x83u, 0x33u, 0x03u,
-          0x10u, 0x01u, 0x18u, 0x88u, 0x88u, 0x83u, 0x33u, 0x03u,
-          0x11u, 0x11u, 0x18u, 0x88u, 0x88u, 0x83u, 0x33u, 0x33u,
-          0x11u, 0x11u, 0x18u, 0x88u, 0x88u, 0x83u, 0x33u, 0x33u
+        dogTagImage       = ubyteArrayOf(
+          0x11u, 0x11u, 0x81u, 0x88u, 0x88u, 0x38u, 0x33u, 0x33u,
+          0x11u, 0x11u, 0x81u, 0x88u, 0x88u, 0x38u, 0x33u, 0x33u,
+          0x01u, 0x11u, 0x81u, 0x88u, 0x88u, 0x38u, 0x03u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x88u, 0x88u, 0x38u, 0x30u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x88u, 0x88u, 0x08u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x88u, 0x88u, 0x30u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x88u, 0x08u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x88u, 0x80u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x08u, 0x88u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x81u, 0x80u, 0x88u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x01u, 0x88u, 0x88u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x11u, 0x80u, 0x88u, 0x88u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x01u, 0x81u, 0x88u, 0x88u, 0x38u, 0x33u, 0x30u,
+          0x01u, 0x10u, 0x81u, 0x88u, 0x88u, 0x38u, 0x33u, 0x30u,
+          0x11u, 0x11u, 0x81u, 0x88u, 0x88u, 0x38u, 0x33u, 0x33u,
+          0x11u, 0x11u, 0x81u, 0x88u, 0x88u, 0x38u, 0x33u, 0x33u
         ),
         helmetItemId      = ResourceLocation.fromNamespaceAndPath("superbwarfare", "ru_helmet_6b47"),
         armorItemId       = ResourceLocation.fromNamespaceAndPath("superbwarfare", "ru_chest_6b43")
@@ -111,19 +108,19 @@ class KKGame {
         vehiclesSpawnZone = CubicZone(1255.0, 39.0, -2012.0,
                                       1238.0, 51.0, -2003.0),
         radioFrequency    = "014.88",
-        dogTagImage       = arrayOf(
+        dogTagImage       = ubyteArrayOf(
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
-          0x88u, 0x87u, 0x77u, 0x77u, 0x77u, 0x77u, 0x55u, 0x55u,
-          0x88u, 0x87u, 0x55u, 0x55u, 0x55u, 0x57u, 0x75u, 0x55u,
-          0x88u, 0x87u, 0x77u, 0x77u, 0x77u, 0x57u, 0x75u, 0x55u,
-          0x88u, 0x87u, 0x55u, 0x55u, 0x55u, 0x55u, 0x57u, 0x55u,
-          0x88u, 0x87u, 0x55u, 0x55u, 0x55u, 0x55u, 0x57u, 0x55u,
-          0x88u, 0x87u, 0x77u, 0x77u, 0x77u, 0x57u, 0x75u, 0x55u,
-          0x88u, 0x87u, 0x55u, 0x55u, 0x55u, 0x57u, 0x75u, 0x55u,
-          0x88u, 0x87u, 0x77u, 0x77u, 0x77u, 0x77u, 0x55u, 0x55u,
+          0x88u, 0x77u, 0x77u, 0x77u, 0x77u, 0x77u, 0x57u, 0x55u,
+          0x88u, 0x57u, 0x55u, 0x55u, 0x55u, 0x55u, 0x77u, 0x55u,
+          0x88u, 0x77u, 0x77u, 0x77u, 0x77u, 0x57u, 0x77u, 0x55u,
+          0x88u, 0x57u, 0x55u, 0x55u, 0x55u, 0x55u, 0x75u, 0x55u,
+          0x88u, 0x57u, 0x55u, 0x55u, 0x55u, 0x55u, 0x75u, 0x55u,
+          0x88u, 0x77u, 0x77u, 0x77u, 0x77u, 0x57u, 0x77u, 0x55u,
+          0x88u, 0x57u, 0x55u, 0x55u, 0x55u, 0x55u, 0x77u, 0x55u,
+          0x88u, 0x77u, 0x77u, 0x77u, 0x77u, 0x77u, 0x57u, 0x55u,
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
           0x88u, 0x88u, 0x88u, 0x88u, 0x55u, 0x55u, 0x55u, 0x55u,
@@ -306,15 +303,22 @@ class KKGame {
   }
 
   fun startGame() {
-    if (this.gameIsActive)
-      return
+    this.teams.forEach { team ->
+      team.money = INITIAL_TEAM_BUDGET
+      team.income = INITIAL_TEAM_INCOME
+      team.victoryPoints = TOTAL_VICTORY_POINTS / this.teams.size
+    }
+
+    this.updateVictoryStatusBar()
 
     for (player in this.server.playerList.players) {
       val playersTeam = this.getPlayersTeam(player)
 
       if (playersTeam == null) {
         player.setGameMode(GameType.SPECTATOR)
-        player.moveTo(this.spectatorsSpawnPos.x, this.spectatorsSpawnPos.y, this.spectatorsSpawnPos.z,
+        player.teleportTo(
+          player.serverLevel(),
+          this.spectatorsSpawnPos.x, this.spectatorsSpawnPos.y, this.spectatorsSpawnPos.z,
           this.spectatorsSpawnYaw, 0.0f)
         player.deltaMovement = Vec3.ZERO
       }
@@ -325,7 +329,9 @@ class KKGame {
         player.foodData.setExhaustion(0.0f)
         player.foodData.setSaturation(20.0f)
         player.inventory.clearContent()
-        player.moveTo(playersTeam.spawnPos.x, playersTeam.spawnPos.y, playersTeam.spawnPos.z,
+        player.teleportTo(
+          player.serverLevel(),
+          playersTeam.spawnPos.x, playersTeam.spawnPos.y, playersTeam.spawnPos.z,
           playersTeam.spawnYaw, 0.0f)
         player.deltaMovement = Vec3.ZERO
 
@@ -416,52 +422,73 @@ class KKGame {
     this.gameIsActive = true
   }
 
+  private fun wipePlayersInventory(player: ServerPlayer) {
+    player.inventory.clearContent()
+
+    CuriosApi.getCuriosInventory(player).ifPresent { curios ->
+      curios.saveInventory(true)
+    }
+
+    player.persistentData.put(InventoryLocks.FIXED_DATA, CompoundTag())
+    player.inventoryMenu.broadcastChanges()
+
+    if (player.containerMenu !== player.inventoryMenu) {
+      player.containerMenu.broadcastChanges()
+    }
+  }
+
   private fun setupPlayersInventory(player: ServerPlayer) {
     val playersTeam = this.getPlayersTeam(player) ?: return
 
-    player.inventory.clearContent()
+    this.wipePlayersInventory(player)
 
     InventoryLocks.lockInventorySlot(
-      player, 102,
+      player, 36+2,
       ItemStack(ForgeRegistries.ITEMS.getValue(playersTeam.armorItemId)!!, 1)
     )
     InventoryLocks.lockInventorySlot(
-      player, 103,
+      player, 36+3,
       ItemStack(ForgeRegistries.ITEMS.getValue(playersTeam.helmetItemId)!!, 1)
     )
 
-//    val transceiverStack = ItemStack(ForgeRegistries.ITEMS.getValue(
-//      ResourceLocation.fromNamespaceAndPath("simpleradio", "transceiver"))!!, 1)
-//    transceiverStack.tag = CompoundTag().apply {
-//      putString("modulation", "AM")
-//      putString("frequency", playersTeam.radioFrequency)
-//    }
-//
-//    InventoryLocks.lockCuriosSlot(
-//      player,
-//      "body", 0,
-//      transceiverStack
-//    )
+    val transceiverStack = ItemStack(ForgeRegistries.ITEMS.getValue(
+      ResourceLocation.fromNamespaceAndPath("simpleradio", "transceiver"))!!, 1)
+    transceiverStack.tag = CompoundTag().apply {
+      putString("modulation", "AM")
+      putString("frequency", playersTeam.radioFrequency)
+    }
+
+    InventoryLocks.lockCuriosSlot(
+      player,
+      "body", 0,
+      transceiverStack
+    )
 
     val dogTagStack = ItemStack(ForgeRegistries.ITEMS.getValue(
       ResourceLocation.fromNamespaceAndPath("superbwarfare", "dog_tag"))!!, 1)
+
     dogTagStack.tag = CompoundTag().apply {
       put("Colors", CompoundTag().apply {
-        for (col in 0..16) {
-          val columnTag = ListTag()
-          for (row in 0..16) {
-            val pixel = (col*16)+row
-            val byteIndex = pixel.floorDiv(2)
-            val indexInByte = pixel.mod(2)
-            
+        for (col in 0..15) {
+          val columnPixels = IntArray(16)
+
+          for (row in 0..15) {
+            val pixelIndex = (col*16)+row
+            val byteIndex = pixelIndex.floorDiv(2)
+            val indexInByte = pixelIndex.mod(2)
+
             val byte = playersTeam.dogTagImage[byteIndex]
             val color = (byte.rotateRight(indexInByte*4)) and 0x0Fu
 
-            columnTag.add(IntTag.valueOf(color.toInt()))
+            columnPixels[row] = color.toInt()
           }
 
-          put("Color$col", columnTag)
+          put("Color$col", IntArrayTag(columnPixels))
         }
+      })
+
+      put("display", CompoundTag().apply {
+        putString("Name", "{\"translate\":\"militarygames.dog_tag_label\",\"with\":[\"%s\"],\"italic\":false}".format(player.scoreboardName))
       })
     }
 

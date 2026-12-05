@@ -6,6 +6,7 @@
   "refmap": "mixins.kukankazak_militarygames.refmap.json",
   "mixins": [
     "AbstractContainerMenuMixin",
+    "PlayerDropMixin",
     "SlotMixin"
   ],
   "injectors": {

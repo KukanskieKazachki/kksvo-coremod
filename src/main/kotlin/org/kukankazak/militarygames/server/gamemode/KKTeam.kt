@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUnsignedTypes::class)
+
 package org.kukankazak.militarygames.server.gamemode
 
 import net.minecraft.ChatFormatting
@@ -47,7 +49,7 @@ class KKTeam(
   // Each byte encodes 2 pixels. Pixels are arranged by COLUMNS, not ROWS (i.e. first 8 bytes
   // represent the first COLUMN, not the first ROW). In each column pixels are placed from top to
   // bottom. Total array size must be exactly 128.
-  val dogTagImage: Array<UByte>,
+  val dogTagImage: UByteArray,
 
   val helmetItemId: ResourceLocation,
   val armorItemId: ResourceLocation
@@ -55,7 +57,7 @@ class KKTeam(
   var money: Double = INITIAL_TEAM_BUDGET
   var income: Double = INITIAL_TEAM_INCOME
 
-  var victoryPoints: Int = TOTAL_VICTORY_POINTS / 2
+  var victoryPoints: Int = 0
 
   val syncData: ServerTeamSyncData = ServerTeamSyncData(this.teamSide)
 

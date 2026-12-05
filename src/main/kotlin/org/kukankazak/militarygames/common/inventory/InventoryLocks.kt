@@ -12,11 +12,11 @@ import net.minecraft.world.item.ItemStack
 import top.theillusivec4.curios.api.CuriosApi
 
 object InventoryLocks {
-  private const val BOUND_TAG = "militarygames_inventory_bound"
-  private const val FIXED_TAG = "militarygames_fixed_at"
+  const val BOUND_TAG = "militarygames_inventory_bound"
+  const val FIXED_TAG = "militarygames_fixed_at"
 
-  private const val FIXED_DATA = "militarygames_fixed_items"
-  private const val PENDING_DATA = "militarygames_pending_items"
+  const val FIXED_DATA = "militarygames_fixed_items"
+  const val PENDING_DATA = "militarygames_pending_items"
 
   // ---------------------------------------------------------------------------
   // ItemStack identification
@@ -143,10 +143,6 @@ object InventoryLocks {
       return false
     }
 
-    if (!slotHandler.stacks.getStackInSlot(index).isEmpty) {
-      return false
-    }
-
     val key = "curios|$slotType|$index"
     val fixed = markBound(stack, key)
 
@@ -181,6 +177,7 @@ object InventoryLocks {
   // Used when we need to preserve an item but the inventory is full.
   // ---------------------------------------------------------------------------
 
+  @JvmStatic
   fun queuePending(player: Player, stack: ItemStack) {
     if (stack.isEmpty) return
 
