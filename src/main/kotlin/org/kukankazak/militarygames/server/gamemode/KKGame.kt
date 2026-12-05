@@ -39,6 +39,11 @@ import kotlin.math.sqrt
 // This class represent the game and its state
 //
 class KKGame {
+  companion object {
+    private const val DELETE_ON_DEATH_TAG = "militarygames_delete_on_death"
+    private const val IGNORE_ON_DEATH_TAG = "militarygames_ignore_on_death"
+  }
+
   private val server: MinecraftServer
 
   private val teams: List<KKTeam>
@@ -442,14 +447,17 @@ class KKGame {
 
     this.wipePlayersInventory(player)
 
-    InventoryLocks.lockInventorySlot(
-      player, 36+2,
-      ItemStack(ForgeRegistries.ITEMS.getValue(playersTeam.armorItemId)!!, 1)
-    )
-    InventoryLocks.lockInventorySlot(
-      player, 36+3,
-      ItemStack(ForgeRegistries.ITEMS.getValue(playersTeam.helmetItemId)!!, 1)
-    )
+    val armorStack = ItemStack(ForgeRegistries.ITEMS.getValue(playersTeam.armorItemId)!!, 1)
+    armorStack.tag = CompoundTag().apply {
+      putBoolean(IGNORE_ON_DEATH_TAG, true)
+    }
+    InventoryLocks.lockInventorySlot(player, 36+2, armorStack)
+
+    val helmetStack = ItemStack(ForgeRegistries.ITEMS.getValue(playersTeam.helmetItemId)!!, 1)
+    helmetStack.tag = CompoundTag().apply {
+      putBoolean(IGNORE_ON_DEATH_TAG, true)
+    }
+    InventoryLocks.lockInventorySlot(player, 36+3, helmetStack)
 
     val transceiverStack = ItemStack(ForgeRegistries.ITEMS.getValue(
       ResourceLocation.fromNamespaceAndPath("simpleradio", "transceiver"))!!, 1)
@@ -498,12 +506,27 @@ class KKGame {
       dogTagStack
     )
 
-    InventoryLocks.giveInventoryBound(player,
-      ItemStack(ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("superbwarfare", "crowbar"))!!, 1))
-    InventoryLocks.giveInventoryBound(player,
-      ItemStack(ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("superbwarfare", "military_shovel"))!!, 1))
-    InventoryLocks.giveInventoryBound(player,
-      ItemStack(ForgeRegistries.ITEMS.getValue(ResourceLocation.fromNamespaceAndPath("superbwarfare", "artillery_indicator"))!!, 1))
+    val crowbarStack = ItemStack(ForgeRegistries.ITEMS.getValue(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "crowbar"))!!, 1)
+    crowbarStack.tag = CompoundTag().apply {
+      putBoolean(DELETE_ON_DEATH_TAG, true)
+    }
+    InventoryLocks.giveInventoryBound(player, crowbarStack)
+
+    val militaryShovelStack = ItemStack(ForgeRegistries.ITEMS.getValue(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "military_shovel"))!!, 1)
+    militaryShovelStack.tag = CompoundTag().apply {
+      putBoolean(DELETE_ON_DEATH_TAG, true)
+    }
+    InventoryLocks.giveInventoryBound(player, militaryShovelStack)
+
+    val artilleryIndicatorStack = ItemStack(ForgeRegistries.ITEMS.getValue(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "artillery_indicator"))!!, 1)
+    artilleryIndicatorStack.tag = CompoundTag().apply {
+      putBoolean(DELETE_ON_DEATH_TAG, true)
+    }
+    InventoryLocks.giveInventoryBound(player, artilleryIndicatorStack)
+
   }
 
   fun getTeamBySide(teamSide: TeamSide): KKTeam {
@@ -828,9 +851,68 @@ class KKGame {
     }
   }
 
+  private fun transformAllPlayersStacks(player: ServerPlayer, transformer: (ItemStack) -> ItemStack) {
+    val inventory = player.inventory
+
+    for (slot in 0 until inventory.containerSize) {
+      val stack = inventory.getItem(slot)
+      inventory.setItem(slot, transformer(stack))
+    }
+
+    CuriosApi.getCuriosInventory(player).ifPresent { curios ->
+      for ((slotType, slotHandler) in curios.curios) {
+        val stacks = slotHandler.stacks
+
+        for (slot in 0 until stacks.slots) {
+          curios.setEquippedCurio(slotType, slot, transformer(stacks.getStackInSlot(slot)))
+        }
+
+        val cosmeticStacks = slotHandler.cosmeticStacks
+
+        for (slot in 0 until cosmeticStacks.slots) {
+          cosmeticStacks.setStackInSlot(slot, transformer(cosmeticStacks.getStackInSlot(slot)))
+        }
+      }
+    }
+  }
+
+  private fun deletePlayerOnDeath(player: ServerPlayer) {
+    fun shouldDelete(stack: ItemStack): Boolean {
+      return !stack.isEmpty && stack.tag?.getBoolean(DELETE_ON_DEATH_TAG) == true
+    }
+
+    this.transformAllPlayersStacks(player) { stack ->
+      if (shouldDelete(stack)) ItemStack.EMPTY else stack
+    }
+  }
+
+  private fun removePlayerSpecificTagsFromItemsOnDeath(player: ServerPlayer) {
+    val tagsToRemove = arrayOf(InventoryLocks.BOUND_TAG, InventoryLocks.FIXED_TAG)
+
+    this.transformAllPlayersStacks(player) { stack ->
+      if (stack.isEmpty || stack.tag?.getBoolean(IGNORE_ON_DEATH_TAG) == true) stack
+      else stack.copy().apply {
+        if (this.tag != null)
+          tagsToRemove.forEach { this.tag!!.remove(it) }
+      }
+    }
+  }
+
   fun processPlayerDeath(player: ServerPlayer) {
     if (!this.gameIsActive)
       return
+
+    this.deletePlayerOnDeath(player)
+    this.removePlayerSpecificTagsFromItemsOnDeath(player)
+
+    player.inventoryMenu.broadcastChanges()
+
+    if (player.containerMenu !== player.inventoryMenu) {
+      player.containerMenu.broadcastChanges()
+    }
+
+    player.persistentData.remove(InventoryLocks.FIXED_DATA)
+    player.persistentData.remove(InventoryLocks.PENDING_DATA)
 
     val playersTeam = this.getPlayersTeam(player) ?: return
     this.takeVictoryPoints(playersTeam, PLAYER_KILL_REWARD)

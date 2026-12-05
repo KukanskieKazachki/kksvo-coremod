@@ -69,6 +69,12 @@ object ShopService {
       if (response.isSuccess)
         team.money -= totalCost
 
+      player.inventoryMenu.broadcastChanges()
+
+      if (player.containerMenu !== player.inventoryMenu) {
+        player.containerMenu.broadcastChanges()
+      }
+
       NetworkController.sendPacketToPlayer(player, response)
     }
   }

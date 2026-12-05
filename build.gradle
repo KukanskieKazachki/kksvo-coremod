@@ -131,6 +131,8 @@ dependencies {
 mixin {
   add sourceSets.main, "mixins.kukankazak_militarygames.refmap.json"
   config "mixins.kukankazak_militarygames.json"
+
+  reobfSrgFile = file("$buildDir/createMcpToSrg/output.tsrg")
 }
 
 // Use Java 17-compatible bytecode.
