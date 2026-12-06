@@ -1,4 +1,13 @@
 {
+  "cadillac": {
+    "sounds": [
+      {
+        "name": "kukankazak_militarygames:cadillac",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ]
+  },
   "cash": {
     "sounds": [
       {
@@ -8,10 +17,28 @@
       }
     ]
   },
+  "dulo": {
+    "sounds": [
+      {
+        "name": "kukankazak_militarygames:dulo",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ]
+  },
   "sad": {
     "sounds": [
       {
         "name": "kukankazak_militarygames:sad",
+        "volume": 0.8,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "spawn": {
+    "sounds": [
+      {
+        "name": "kukankazak_militarygames:spawn",
         "volume": 0.8,
         "pitch": 1.0
       }

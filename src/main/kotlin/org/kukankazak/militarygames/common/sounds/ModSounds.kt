@@ -1,7 +1,5 @@
-package org.kukankazak.militarygames.client.sounds
+package org.kukankazak.militarygames.common.sounds
 
-import net.minecraft.client.Minecraft
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvent
 import net.minecraftforge.registries.DeferredRegister
@@ -13,9 +11,19 @@ object ModSounds {
   val SOUND_EVENTS: DeferredRegister<SoundEvent> =
     DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, TheMod.MOD_ID)
 
+  val CADILLAC: RegistryObject<SoundEvent> =
+    SOUND_EVENTS.register("cadillac") {
+      SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "cadillac"))
+    }
+
   val CASH: RegistryObject<SoundEvent> =
     SOUND_EVENTS.register("cash") {
       SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "cash"))
+    }
+
+  val DULO: RegistryObject<SoundEvent> =
+    SOUND_EVENTS.register("dulo") {
+      SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "dulo"))
     }
 
   val SAD: RegistryObject<SoundEvent> =
@@ -23,7 +31,8 @@ object ModSounds {
       SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "sad"))
     }
 
-  fun playForUI(sound: RegistryObject<SoundEvent>, volume: Float = 1.0f, pitch: Float = 1.0f) {
-    Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(sound.get(), volume, pitch))
-  }
+  val SPAWN: RegistryObject<SoundEvent> =
+    SOUND_EVENTS.register("spawn") {
+      SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "spawn"))
+    }
 }

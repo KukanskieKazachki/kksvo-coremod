@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameRules
@@ -28,6 +29,7 @@ import org.kukankazak.militarygames.common.PLAYER_KILL_REWARD
 import org.kukankazak.militarygames.common.TOTAL_VICTORY_POINTS
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.inventory.InventoryLocks
+import org.kukankazak.militarygames.common.sounds.ModSounds
 import org.kukankazak.militarygames.common.zones.*
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.server.data.players.PlayerDataController
@@ -532,7 +534,6 @@ class KKGame {
       putBoolean(DELETE_ON_DEATH_TAG, true)
     }
     InventoryLocks.giveInventoryBound(player, artilleryIndicatorStack)
-
   }
 
   fun getTeamBySide(teamSide: TeamSide): KKTeam {

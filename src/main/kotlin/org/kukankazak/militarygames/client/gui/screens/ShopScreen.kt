@@ -9,12 +9,11 @@ import net.minecraft.client.gui.components.ObjectSelectionList
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
-import net.minecraft.world.item.ItemStack
-import net.minecraftforge.registries.ForgeRegistries
 import org.kukankazak.militarygames.client.data.teams.ClientTeamSyncData
 import org.kukankazak.militarygames.client.gui.ScrollingTextRenderer
 import org.kukankazak.militarygames.client.gui.graphicsTranslateAndScale
-import org.kukankazak.militarygames.client.sounds.ModSounds
+import org.kukankazak.militarygames.client.sounds.playSoundForUI
+import org.kukankazak.militarygames.common.sounds.ModSounds
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.shop.ShopCatalog
 import org.kukankazak.militarygames.common.shop.ShopCategory
@@ -381,7 +380,7 @@ class ShopScreen(
             val totalCost = activeItem.cost * screen.itemQuantity
             if (totalCost >= ClientTeamSyncData.balance) {
               // Bypass the server
-              ModSounds.playForUI(ModSounds.SAD)
+              playSoundForUI(ModSounds.SAD)
               screen.infoString = Component.translatable("militarygames.shop.purchase_response.failure.not_enough_money")
                 .withStyle(ChatFormatting.RED)
               return
@@ -398,7 +397,7 @@ class ShopScreen(
   }
 
   fun processPurchaseResponse(isSuccess: Boolean, info: Component) {
-    ModSounds.playForUI(if (isSuccess) { ModSounds.CASH } else { ModSounds.SAD })
+    playSoundForUI(if (isSuccess) { ModSounds.CASH } else { ModSounds.SAD })
     this.infoString = info
     this.processingPurchase = false
   }
