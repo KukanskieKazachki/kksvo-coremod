@@ -44,3 +44,5 @@ val TEAM_INCOME_STAGES: Array<TeamIncomeStep> = arrayOf(
   TeamIncomeStep( 500, 4_500.0, arrayOf("militarygames.income_stages.3")),
   TeamIncomeStep( 250, 6_000.0, arrayOf("militarygames.income_stages.4"))
 )
+
+const val FORCE_NETWORK_SYNC_INTERVAL = 10 * 20 // In game ticks

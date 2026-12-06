@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalUnsignedTypes::class)
+@file:OptIn(ExperimentalUnsignedTypes::class, ExperimentalTime::class)
 
 package org.kukankazak.militarygames.server.gamemode
 
@@ -21,6 +21,7 @@ import org.joml.Vector3d
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.common.BEING_ON_CONTROL_POINT_REWARD
 import org.kukankazak.militarygames.common.BEING_ON_CONTROL_POINT_REWARD_INTERVAL
+import org.kukankazak.militarygames.common.FORCE_NETWORK_SYNC_INTERVAL
 import org.kukankazak.militarygames.common.INITIAL_TEAM_BUDGET
 import org.kukankazak.militarygames.common.INITIAL_TEAM_INCOME
 import org.kukankazak.militarygames.common.PLAYER_KILL_REWARD
@@ -34,6 +35,9 @@ import top.theillusivec4.curios.api.CuriosApi
 import kotlin.math.atan2
 import kotlin.math.floor
 import kotlin.math.sqrt
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
+import kotlin.time.Instant
 
 //
 // This class represent the game and its state
@@ -55,6 +59,8 @@ class KKGame {
 
   private var gameIsActive: Boolean = false
   private val victoryStatusBar: CustomBossEvent
+
+  private var ticksBeforeNextForceSync: Int = FORCE_NETWORK_SYNC_INTERVAL
 
   constructor(server: MinecraftServer) {
     this.server = server
@@ -620,7 +626,14 @@ class KKGame {
 
     this.teams.forEach { team -> team.tick(this.gameIsActive) }
 
-    this.doNetworkSync()
+    --this.ticksBeforeNextForceSync
+    if (this.ticksBeforeNextForceSync > 0) {
+      this.doNetworkSync()
+    }
+    else {
+      this.doNetworkSync(force = true)
+      this.ticksBeforeNextForceSync = FORCE_NETWORK_SYNC_INTERVAL
+    }
   }
 
   private fun doNetworkSync(force: Boolean = false) {
@@ -833,21 +846,31 @@ class KKGame {
   //
   // Called each tick when player's position changes
   //
-  fun onPlayerMoved(player: ServerPlayer, previousPosition: Vec3, currentPosition: Vec3) {
+  fun onPlayerMoved(player: ServerPlayer, previousPosition: Vec3) {
     if (!this.gameIsActive)
       return
 
+    //
+    // Do everything that can modify player's position first
+    //
+
     this.checkPlayerForMapBounds(player)
-
-    val playerData = PlayerDataController.getPlayerVars(player)
-
-    playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(currentPosition.x, currentPosition.y, currentPosition.z)
 
     for (team in this.teams) {
       if (team.isPlayerInTeam(player))
         continue
 
       this.checkPlayerForOppositeTeamBaseBounds(player, team.exclusiveZone)
+    }
+
+    val playerData = PlayerDataController.getPlayerVars(player)
+    val playerSyncData = PlayerDataController.getPlayerSyncData(player)
+
+    playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(player.x, player.y, player.z)
+
+    val playersTeam = this.getPlayersTeam(player)
+    if (playersTeam != null) {
+      playerSyncData.isCanUseShop = playersTeam.shopZone.isPointInZone(player.x, player.y, player.z)
     }
   }
 

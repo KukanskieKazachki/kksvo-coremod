@@ -65,7 +65,7 @@ object NetworkController {
       }
       .decoder { buffer ->
         ShopOpenS2CPacket(
-          TeamSide.entries[buffer.readVarInt()]
+          teamSide = TeamSide.entries[buffer.readVarInt()]
         )
       }
       .consumerMainThread { packet, _ ->
@@ -100,10 +100,12 @@ object NetworkController {
     )
       .encoder { packet, buffer ->
         buffer.writeBoolean(packet.isOnCapturePoint)
+        buffer.writeBoolean(packet.isCanUseShop)
       }
       .decoder { buffer ->
         SyncPlayerDataS2CPacket(
-          isOnCapturePoint = buffer.readBoolean()
+          isOnCapturePoint = buffer.readBoolean(),
+          isCanUseShop = buffer.readBoolean()
         )
       }
       .consumerMainThread { packet, _ ->
@@ -117,10 +119,12 @@ object NetworkController {
       NetworkDirection.PLAY_TO_CLIENT
     )
       .encoder { packet, buffer ->
+        buffer.writeVarInt(packet.teamSide.ordinal)
         buffer.writeDouble(packet.balance)
       }
       .decoder { buffer ->
         SyncTeamDataS2CPacket(
+          teamSide = TeamSide.entries[buffer.readVarInt()],
           balance = buffer.readDouble()
         )
       }

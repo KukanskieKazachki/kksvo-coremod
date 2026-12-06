@@ -1,5 +1,7 @@
 {
-  "militarygames.dog_tag_label": "Жетон игрока %s",
+  "key.categories.kukankazak_militarygames": "КК СВО",
+  "key.kukankazak_militarygames.open_shop": "Открыть магазин",
+  "militarygames.dog_tag_label": "%s",
   "militarygames.shop.select_item_on_left": "Выберите предмет",
   "militarygames.shop.select_vehicle_on_left": "Выберите технику",
   "militarygames.shop.item_uses": "Использует",

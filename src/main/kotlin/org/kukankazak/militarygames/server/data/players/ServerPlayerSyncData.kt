@@ -13,12 +13,20 @@ class ServerPlayerSyncData(
       field = value
     }
 
-  // Set to true when any field changes
+  var isCanUseShop: Boolean = false
+    set(value) {
+      if (field != value)
+        this.isDirty = true
+      field = value
+    }
+
+  // Automatically set to true when any field changes
   var isDirty: Boolean = false
 
   fun toSyncPacket(): SyncPlayerDataS2CPacket {
     return SyncPlayerDataS2CPacket(
-      isOnCapturePoint = this.isInsideCapturePoint
+      isOnCapturePoint = this.isInsideCapturePoint,
+      isCanUseShop = this.isCanUseShop
     )
   }
 }

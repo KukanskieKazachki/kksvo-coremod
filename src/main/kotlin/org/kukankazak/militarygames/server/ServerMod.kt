@@ -67,18 +67,20 @@ object ServerMod {
       return
 
     val player = event.player as? ServerPlayer ?: return
-    val currentPosition = player.position()
 
-    val previousPosition = previousPlayerPositions.put(
-      player.uuid,
-      currentPosition
-    ) ?: return
+    var previousPosition = previousPlayerPositions[player.uuid]
+    if (previousPosition != null) {
+      if (previousPosition.distanceToSqr(player.position()) < 1.0E-8)
+        return
+    }
+    else {
+      previousPosition = player.position()
+    }
 
-    // Ignore minimal coordinate changes.
-    if (previousPosition.distanceToSqr(currentPosition) < 1.0E-8)
-      return
+    theGame?.onPlayerMoved(player, previousPosition)
 
-    theGame?.onPlayerMoved(player, previousPosition, currentPosition)
+    // Handler might modify player's position
+    previousPlayerPositions[player.uuid] = player.position()
   }
 
   @SubscribeEvent

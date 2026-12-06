@@ -18,6 +18,7 @@ class ServerTeamSyncData(
 
   fun toSyncPacket(): SyncTeamDataS2CPacket {
     return SyncTeamDataS2CPacket(
+      teamSide = this.teamSide,
       balance = this.balance
     )
   }
