@@ -17,6 +17,7 @@ object MainCommand {
     val cmd =
       Commands.literal("kkmg")
         .then(Commands.literal("set_player_team")
+          .requires { it.hasPermission(2) }
           .then(Commands.argument("player", EntityArgument.player())
             .then(Commands.literal("offense")
               .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), TeamSide.OFFENSE) })
@@ -24,7 +25,9 @@ object MainCommand {
               .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), TeamSide.DEFENSE) })
           )
         )
-        .then(Commands.literal("start_game").executes { startGame(it.source) })
+        .then(Commands.literal("start_game")
+          .requires { it.hasPermission(2) }
+          .executes { startGame(it.source) })
         .then(Commands.literal("open_shop").executes { openShop(it.source) })
 
     dispatcher.register(cmd)
