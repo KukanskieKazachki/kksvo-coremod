@@ -1,6 +1,7 @@
 package org.kukankazak.militarygames.client.gui
 
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraftforge.api.distmarker.Dist
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent
@@ -23,22 +24,13 @@ object Overlay {
     }
   }
 
-  private fun renderOverlay(
-    guiGraphics: net.minecraft.client.gui.GuiGraphics,
-    screenWidth: Int,
-    screenHeight: Int
-  ) {
-    val x = screenWidth - 10
-    val y = screenHeight - 40
-
+  private fun renderOverlay(guiGraphics: GuiGraphics, screenWidth: Int, screenHeight: Int) {
     if (ClientPlayerSyncData.isInsideCapturePoint) {
-      val text = Component.translatable("Вы на точке захвата")
-      val textWidth = Minecraft.getInstance().font.width(text)
+      val text = Component.translatable("militarygames.inside_capture_zone")
       guiGraphics.drawString(
         Minecraft.getInstance().font,
         text,
-        x - textWidth,
-        y - Minecraft.getInstance().font.lineHeight,
+        5, 5,
         0xFFFFFF,
         true
       )
