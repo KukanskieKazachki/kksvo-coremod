@@ -15,6 +15,8 @@ public abstract class WeaponEditButtonMixin {
     cancellable = true
   )
   private void onIsActive(CallbackInfoReturnable<Boolean> cir) {
+    // FIXME: This is client-only block. Even a 3yo child can bypass that in like 11 seconds. Still fine cuz this mod is
+    //  not for public use but we must do it right if we ever allow random users play.
     if (cir.getReturnValueZ() && !kkmg$additionalIsActiveChecks()) {
       cir.setReturnValue(false);
     }
