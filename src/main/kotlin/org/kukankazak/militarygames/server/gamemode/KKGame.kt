@@ -87,7 +87,7 @@ class KKGame {
         displayName       = "Россия",
         color             = ChatFormatting.DARK_GREEN,
         exclusiveZone     = RectangleZone(200.0, -1080.0,
-                                          1400.0, -450.0),
+                                          710.0, -450.0),
         spawnPos          = Vector3d(426.5, 40.0, -922.5),
         spawnYaw          = -90.0f,
         shopZone          = CubicZone(409.0, 39.0, -963.0,
