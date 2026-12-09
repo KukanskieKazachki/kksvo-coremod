@@ -90,13 +90,15 @@ object ShopService {
             null,
             team.vehiclesSpawnPos.x, team.vehiclesSpawnPos.y, team.vehiclesSpawnPos.z,
             sound.get(),
-            SoundSource.MASTER,
+            SoundSource.PLAYERS,
             1.0f, 1.0f
           )
         }
 
         if (item.id in setOf("abrams", "t90a"))
           broadcastVehicleSpawnSound(ModSounds.DULO)
+        else if (item.id in setOf("lav150"))
+          broadcastVehicleSpawnSound(ModSounds.CADILLAC)
       }
     }
   }

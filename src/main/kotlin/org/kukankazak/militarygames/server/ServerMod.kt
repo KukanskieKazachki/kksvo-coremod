@@ -87,7 +87,7 @@ object ServerMod {
   fun onLivingDeath(event: LivingDeathEvent) {
     val entity = event.entity
     if (entity is ServerPlayer) {
-      this.theGame?.processPlayerDeath(entity)
+      this.theGame?.processPlayerDeath(entity, event.source)
     }
   }
 

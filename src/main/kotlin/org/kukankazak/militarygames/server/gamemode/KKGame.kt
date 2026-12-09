@@ -7,11 +7,13 @@ import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.IntArrayTag
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.sounds.SoundSource
+import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.GameRules
@@ -30,6 +32,7 @@ import org.kukankazak.militarygames.common.TOTAL_VICTORY_POINTS
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.inventory.InventoryLocks
 import org.kukankazak.militarygames.common.sounds.ModSounds
+import org.kukankazak.militarygames.common.translation.chooseRandomTranslationKey
 import org.kukankazak.militarygames.common.zones.*
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.server.data.players.PlayerDataController
@@ -360,6 +363,7 @@ class KKGame {
         )
 
         this.setupPlayersInventory(player)
+        this.playPlayerSpawnSound(player)
       }
     }
 
@@ -922,7 +926,7 @@ class KKGame {
     }
   }
 
-  fun processPlayerDeath(player: ServerPlayer) {
+  fun processPlayerDeath(player: ServerPlayer, source: DamageSource) {
     if (!this.gameIsActive)
       return
 
@@ -939,7 +943,40 @@ class KKGame {
     player.persistentData.remove(InventoryLocks.PENDING_DATA)
 
     val playersTeam = this.getPlayersTeam(player) ?: return
+
+    val killer = source.entity
+    val killersTeam = if (killer is Player) this.getPlayersTeam(killer) else null
+    val isSuicide = killer == null || killer == player
+
+    val deathMessageKey: String =
+      if (isSuicide) { "militarygames.death_messages.suicide" }
+      else {
+        if (killer !is Player) { "militarygames.death_messages.killed.by_entity" }
+        else {
+          if (killersTeam == null) { "militarygames.death_messages.killed.by_neutral" }
+          else if (killersTeam.teamSide == playersTeam.teamSide) { "militarygames.death_messages.killed.by_teammate" }
+          else { "militarygames.death_messages.killed.by_enemy" }
+        }
+      }
+
+    val playerName = player.name
+    val killerName = killer?.name ?: Component.translatable("militarygames.unknown_name")
+
+    val component = Component.translatable(chooseRandomTranslationKey(deathMessageKey),
+      playerName, killerName, PLAYER_KILL_REWARD)
+    playersTeam.getPlayers().forEach { it.sendSystemMessage(component) }
+
+    if (killersTeam != null && killersTeam != playersTeam) {
+      val component = Component.translatable(chooseRandomTranslationKey("militarygames.kill_messages"),
+        killerName, playerName, PLAYER_KILL_REWARD)
+      killersTeam.getPlayers().forEach { it.sendSystemMessage(component) }
+    }
+
     this.takeVictoryPoints(playersTeam, PLAYER_KILL_REWARD)
+  }
+
+  private fun playPlayerSpawnSound(player: ServerPlayer) {
+    player.playSound(ModSounds.SPAWN.get())
   }
 
   fun processPlayerRespawn(player: ServerPlayer) {
@@ -947,6 +984,7 @@ class KKGame {
       return
 
     this.setupPlayersInventory(player)
+    this.playPlayerSpawnSound(player)
   }
 
   fun syncTeamDataWithPlayer(player: ServerPlayer) {
