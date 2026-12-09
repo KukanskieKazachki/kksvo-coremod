@@ -7,12 +7,10 @@ import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.IntArrayTag
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.bossevents.CustomBossEvent
 import net.minecraft.server.level.ServerPlayer
-import net.minecraft.sounds.SoundSource
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -28,6 +26,7 @@ import org.kukankazak.militarygames.common.FORCE_NETWORK_SYNC_INTERVAL
 import org.kukankazak.militarygames.common.INITIAL_TEAM_BUDGET
 import org.kukankazak.militarygames.common.INITIAL_TEAM_INCOME
 import org.kukankazak.militarygames.common.PLAYER_KILL_REWARD
+import org.kukankazak.militarygames.common.PREPARATION_TIME
 import org.kukankazak.militarygames.common.TOTAL_VICTORY_POINTS
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.inventory.InventoryLocks
@@ -35,12 +34,14 @@ import org.kukankazak.militarygames.common.sounds.ModSounds
 import org.kukankazak.militarygames.common.translation.chooseRandomTranslationKey
 import org.kukankazak.militarygames.common.zones.*
 import org.kukankazak.militarygames.network.NetworkController
+import org.kukankazak.militarygames.server.data.game.ServerGameSyncData
 import org.kukankazak.militarygames.server.data.players.PlayerDataController
 import top.theillusivec4.curios.api.CuriosApi
 import kotlin.math.atan2
 import kotlin.math.floor
 import kotlin.math.sqrt
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
@@ -66,6 +67,15 @@ class KKGame {
   private val victoryStatusBar: CustomBossEvent
 
   private var ticksBeforeNextForceSync: Int = FORCE_NETWORK_SYNC_INTERVAL
+
+  private val syncData: ServerGameSyncData = ServerGameSyncData()
+
+  private var preparationEndsAt: Instant
+    set(value) { syncData.preparationEndAt = value }
+    get() = syncData.preparationEndAt
+
+  private val preparationActive: Boolean
+    get() = Clock.System.now() < this.preparationEndsAt
 
   constructor(server: MinecraftServer) {
     this.server = server
@@ -437,6 +447,7 @@ class KKGame {
     this.doNetworkSync(force = true)
 
     this.gameIsActive = true
+    this.preparationEndsAt = Clock.System.now() + PREPARATION_TIME.seconds
   }
 
   private fun wipePlayersInventory(player: ServerPlayer) {
@@ -652,6 +663,12 @@ class KKGame {
       syncData.isDirty = false
     }
 
+    if (this.syncData.isDirty || force) {
+      val packet = this.syncData.toSyncPacket()
+      this.server.playerList.players.forEach { NetworkController.sendPacketToPlayer(it, packet) }
+      this.syncData.isDirty = false
+    }
+
     this.teams.forEach { team ->
       val syncData = team.syncData
       if (force || syncData.isDirty) {
@@ -668,7 +685,7 @@ class KKGame {
     }
   }
 
-  private fun checkPlayerForMapBounds(player: ServerPlayer) {
+  private fun forcePlayerToStayInZone(player: ServerPlayer, zone: Zone) {
     val playerPosition = player.position()
     val vehicle = player.vehicle
 
@@ -680,11 +697,11 @@ class KKGame {
 
       val position = vehicle.position()
 
-      if (this.mapZone.isPointInZone(position.x, position.y, position.z)) {
+      if (zone.isPointInZone(position.x, position.y, position.z)) {
         return
       }
 
-      val destination = this.mapZone.findClosestPointInside(
+      val destination = zone.findClosestPointInside(
         position.x,
         position.y,
         position.z,
@@ -740,8 +757,8 @@ class KKGame {
     // Player is on foot.
     //
 
-    if (!this.mapZone.isPointInZone(playerPosition.x, playerPosition.y, playerPosition.z)) {
-      val destination = this.mapZone.findClosestPointInside(
+    if (!zone.isPointInZone(playerPosition.x, playerPosition.y, playerPosition.z)) {
+      val destination = zone.findClosestPointInside(
         playerPosition.x,
         playerPosition.y,
         playerPosition.z,
@@ -859,7 +876,12 @@ class KKGame {
     // Do everything that can modify player's position first
     //
 
-    this.checkPlayerForMapBounds(player)
+    this.forcePlayerToStayInZone(player, this.mapZone)
+
+    val playersTeam = this.getPlayersTeam(player)
+    if (playersTeam != null && this.preparationActive) {
+      this.forcePlayerToStayInZone(player, playersTeam.shopZone)
+    }
 
     for (team in this.teams) {
       if (team.isPlayerInTeam(player))
@@ -873,7 +895,6 @@ class KKGame {
 
     playerData.isInsideCapturePoint = this.capturePointZone.isPointInZone(player.x, player.y, player.z)
 
-    val playersTeam = this.getPlayersTeam(player)
     if (playersTeam != null) {
       playerSyncData.isCanUseShop = playersTeam.shopZone.isPointInZone(player.x, player.y, player.z)
     }
@@ -996,6 +1017,7 @@ class KKGame {
   fun initialDataSyncWithPlayer(player: ServerPlayer) {
     val syncData = PlayerDataController.getPlayerSyncData(player)
     NetworkController.sendPacketToPlayer(player, syncData.toSyncPacket())
+    NetworkController.sendPacketToPlayer(player, this.syncData.toSyncPacket())
     this.syncTeamDataWithPlayer(player)
   }
 }

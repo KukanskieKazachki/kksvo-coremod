@@ -12,6 +12,8 @@ const val TEAM_INCOME_INTERVAL = 6 * 20 // In game ticks
 const val INITIAL_TEAM_BUDGET = 1_000_000.0
 const val INITIAL_TEAM_INCOME =     2_500.0
 
+const val PREPARATION_TIME = 3 * 60 // In seconds
+
 data class TeamIncomeStep(
   val pointsThreshold: Int,
   val income: Double,

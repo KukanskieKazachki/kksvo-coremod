@@ -204,5 +204,6 @@
   "militarygames.kill_messages.0": "%1$s задвухсотил %2$s (+%3$d очков победы)",
   "militarygames.unknown_name": "<хуй пойми кто>",
   "militarygames.shop_purchase_message.single": "%1$s купил %2$s за %3$s",
-  "militarygames.shop_purchase_message.multiple": "%1$s купил %2$s (x%4$d) за %3$s"
+  "militarygames.shop_purchase_message.multiple": "%1$s купил %2$s (x%4$d) за %3$s",
+  "militarygames.preparation_active": "Время подготовки: %1$s секунд"
 }

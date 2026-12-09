@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalTime::class)
+
 package org.kukankazak.militarygames.network
 
 import net.minecraft.resources.ResourceLocation
@@ -11,10 +13,10 @@ import net.minecraftforge.network.simple.SimpleChannel
 import org.kukankazak.militarygames.TheMod
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.network.packets.c2s.ShopPurchaseC2SPacket
-import org.kukankazak.militarygames.network.packets.s2c.SyncPlayerDataS2CPacket
-import org.kukankazak.militarygames.network.packets.s2c.ShopOpenS2CPacket
-import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
-import org.kukankazak.militarygames.network.packets.s2c.SyncTeamDataS2CPacket
+import org.kukankazak.militarygames.network.packets.s2c.*
+import kotlin.time.ExperimentalTime
+import kotlin.time.toJavaInstant
+import kotlin.time.toKotlinInstant
 
 object NetworkController {
   private const val PROTOCOL_VERSION = "1"
@@ -32,6 +34,7 @@ object NetworkController {
   private const val SYNC_PLAYER_DATA_S2C_PACKET_ID = 3
   private const val SYNC_TEAM_DATA_S2C_PACKET_ID = 5
   private const val SHOP_SET_ERROR_STRING_S2C_PACKET_ID = 7
+  private const val SYNC_GAME_DATA_S2C_PACKET_ID = 9
 
   fun register() {
     CHANNEL.messageBuilder(
@@ -126,6 +129,24 @@ object NetworkController {
         SyncTeamDataS2CPacket(
           teamSide = TeamSide.entries[buffer.readVarInt()],
           balance = buffer.readDouble()
+        )
+      }
+      .consumerMainThread { packet, _ ->
+        unsafeRunWhenOn(Dist.CLIENT) { Runnable { packet.handleOnClient() } }
+      }
+      .add()
+
+    CHANNEL.messageBuilder(
+      SyncGameDataS2CPacket::class.java,
+      SYNC_GAME_DATA_S2C_PACKET_ID,
+      NetworkDirection.PLAY_TO_CLIENT
+    )
+      .encoder { packet, buffer ->
+        buffer.writeInstant(packet.preparationEndAt.toJavaInstant())
+      }
+      .decoder { buffer ->
+        SyncGameDataS2CPacket(
+          preparationEndAt = buffer.readInstant().toKotlinInstant()
         )
       }
       .consumerMainThread { packet, _ ->
