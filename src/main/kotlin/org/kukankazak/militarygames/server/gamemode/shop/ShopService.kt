@@ -13,6 +13,8 @@ import org.kukankazak.militarygames.common.sounds.ModSounds
 import org.kukankazak.militarygames.network.NetworkController
 import org.kukankazak.militarygames.network.packets.s2c.ShopPurchaseResponseS2CPacket
 import org.kukankazak.militarygames.server.ServerMod
+import java.text.DecimalFormat
+import java.util.Locale
 import kotlin.collections.setOf
 
 object ShopService {
@@ -99,6 +101,12 @@ object ShopService {
           broadcastVehicleSpawnSound(ModSounds.DULO)
         else if (item.id in setOf("lav150"))
           broadcastVehicleSpawnSound(ModSounds.CADILLAC)
+
+        val message = Component.translatable(
+          "militarygames.shop_purchase_message." + if (quantity == 1) { "single" } else { "multiple" },
+          player.name, item.getNameComponent(), DecimalFormat.getCurrencyInstance(Locale.US).format(totalCost), quantity
+        )
+        team.getPlayers().forEach { it.sendSystemMessage(message) }
       }
     }
   }

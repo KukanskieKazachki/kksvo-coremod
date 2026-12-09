@@ -202,5 +202,7 @@
   "militarygames.death_messages.killed.by_neutral.0": "militarygames.death_messages.killed.by_teammate",
   "militarygames.death_messages.killed.by_entity.0": "militarygames.death_messages.killed.by_entity",
   "militarygames.kill_messages.0": "militarygames.kill_messages.1",
-  "militarygames.unknown_name": "militarygames.unknown_name"
+  "militarygames.unknown_name": "militarygames.unknown_name",
+  "militarygames.shop_purchase_message.single": "militarygames.shop_purchase_message.single",
+  "militarygames.shop_purchase_message.multiple": "militarygames.shop_purchase_message.multiple"
 }

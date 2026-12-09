@@ -202,5 +202,7 @@
   "militarygames.death_messages.killed.by_neutral.0": "%1$s задвухсотился (-%3$d очков победы)",
   "militarygames.death_messages.killed.by_entity.0": "ХАХХАЫВХАХАВЫ %1$s сдох от моба каким-то хуем (-%3$d очков победы)",
   "militarygames.kill_messages.0": "%1$s задвухсотил %2$s (+%3$d очков победы)",
-  "militarygames.unknown_name": "<хуй пойми кто>"
+  "militarygames.unknown_name": "<хуй пойми кто>",
+  "militarygames.shop_purchase_message.single": "%1$s купил %2$s за %3$s",
+  "militarygames.shop_purchase_message.multiple": "%1$s купил %2$s (x%4$d) за %3$s"
 }

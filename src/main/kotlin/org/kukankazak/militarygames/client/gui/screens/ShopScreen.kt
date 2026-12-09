@@ -389,7 +389,6 @@ class ShopScreen(
             screen.infoString = Component.empty()
             screen.processingPurchase = true
             NetworkController.sendPacketToServer(ShopPurchaseC2SPacket(screen.activeItem!!.id, screen.itemQuantity))
-            screen.itemQuantity = 1
           }
         }
       )
@@ -398,6 +397,9 @@ class ShopScreen(
 
   fun processPurchaseResponse(isSuccess: Boolean, info: Component) {
     playSoundForUI(if (isSuccess) { ModSounds.CASH } else { ModSounds.SAD })
+    if (isSuccess) {
+      this.itemQuantity = 1
+    }
     this.infoString = info
     this.processingPurchase = false
   }
