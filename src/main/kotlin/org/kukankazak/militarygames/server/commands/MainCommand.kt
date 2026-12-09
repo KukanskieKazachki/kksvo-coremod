@@ -1,6 +1,7 @@
 package org.kukankazak.militarygames.server.commands
 
 import com.mojang.brigadier.CommandDispatcher
+import com.mojang.brigadier.arguments.IntegerArgumentType
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands
 import net.minecraft.commands.arguments.EntityArgument
@@ -25,9 +26,23 @@ object MainCommand {
               .executes { setPlayerTeam(it.source, EntityArgument.getPlayer(it, "player"), TeamSide.DEFENSE) })
           )
         )
+
         .then(Commands.literal("start_game")
           .requires { it.hasPermission(2) }
           .executes { startGame(it.source) })
+
+        .then(Commands.literal("give_victory_points")
+          .requires { it.hasPermission(2) }
+          .then(Commands.literal("offense")
+            .then(Commands.argument("count", IntegerArgumentType.integer(1))
+              .executes { giveTeamVictoryPoints(it.source, TeamSide.OFFENSE, IntegerArgumentType.getInteger(it, "count")) }
+            ))
+          .then(Commands.literal("defense")
+            .then(Commands.argument("count", IntegerArgumentType.integer(1))
+              .executes { giveTeamVictoryPoints(it.source, TeamSide.DEFENSE, IntegerArgumentType.getInteger(it, "count")) }
+            ))
+        )
+
         .then(Commands.literal("open_shop").executes { openShop(it.source) })
 
     dispatcher.register(cmd)
@@ -59,6 +74,13 @@ object MainCommand {
       throw error
     }
     source.sendSuccess({ Component.literal("Hello, world!") }, true)
+    return 0
+  }
+
+  private fun giveTeamVictoryPoints(source: CommandSourceStack, teamSide: TeamSide, count: Int): Int {
+    val game = ServerMod.theGame ?: return 0
+    val team = game.getTeamBySide(teamSide)
+    game.giveVictoryPoints(team, count)
     return 0
   }
 

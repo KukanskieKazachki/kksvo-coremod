@@ -58,6 +58,7 @@ class KKTeam(
   var income: Double = INITIAL_TEAM_INCOME
 
   var victoryPoints: Int = 0
+  var incomeStep: Int = -1
 
   val syncData: ServerTeamSyncData = ServerTeamSyncData(this.teamSide)
 

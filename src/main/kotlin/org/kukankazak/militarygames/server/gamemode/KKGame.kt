@@ -27,6 +27,7 @@ import org.kukankazak.militarygames.common.INITIAL_TEAM_BUDGET
 import org.kukankazak.militarygames.common.INITIAL_TEAM_INCOME
 import org.kukankazak.militarygames.common.PLAYER_KILL_REWARD
 import org.kukankazak.militarygames.common.PREPARATION_TIME
+import org.kukankazak.militarygames.common.TEAM_INCOME_STAGES
 import org.kukankazak.militarygames.common.TOTAL_VICTORY_POINTS
 import org.kukankazak.militarygames.common.TeamSide
 import org.kukankazak.militarygames.common.inventory.InventoryLocks
@@ -319,7 +320,7 @@ class KKGame {
       ResourceLocation.fromNamespaceAndPath(TheMod.MOD_ID, "victory_status"),
       Component.empty()
     )
-    this.updateVictoryStatusBar()
+    this.updateVictoryStatus()
 
     this.teams.forEach { team -> team.initializeVanillaTeam() }
   }
@@ -333,9 +334,10 @@ class KKGame {
       team.money = INITIAL_TEAM_BUDGET
       team.income = INITIAL_TEAM_INCOME
       team.victoryPoints = TOTAL_VICTORY_POINTS / this.teams.size
+      team.incomeStep = -1
     }
 
-    this.updateVictoryStatusBar()
+    this.updateVictoryStatus()
 
     for (player in this.server.playerList.players) {
       val playersTeam = this.getPlayersTeam(player)
@@ -559,14 +561,14 @@ class KKGame {
     val sender = this.getTeamBySide(target.teamSide.getOpposite())
     target.victoryPoints += points
     sender.victoryPoints -= points
-    this.updateVictoryStatusBar()
+    this.updateVictoryStatus()
   }
 
   fun takeVictoryPoints(target: KKTeam, points: Int) {
     val receiver = this.getTeamBySide(target.teamSide.getOpposite())
     receiver.victoryPoints += points
     target.victoryPoints -= points
-    this.updateVictoryStatusBar()
+    this.updateVictoryStatus()
   }
 
   fun getPlayersTeam(player: Player): KKTeam? {
@@ -574,7 +576,7 @@ class KKGame {
     return this.teams.find { it.getVanillaTeam() == playersVanillaTeam }
   }
 
-  fun updateVictoryStatusBar() {
+  fun updateVictoryStatus() {
     assert(this.teams.size == 2)
 
     val teamOffense = this.getTeamBySide(TeamSide.OFFENSE)
@@ -610,6 +612,25 @@ class KKGame {
 
     for (player in this.server.playerList.players)
       this.victoryStatusBar.addPlayer(player)
+
+    this.teams.forEach { team ->
+      if (team.incomeStep == TEAM_INCOME_STAGES.size-1)
+        return@forEach
+
+      val nextIncomeStepIndex = team.incomeStep+1
+      val nextIncomeStep = TEAM_INCOME_STAGES[nextIncomeStepIndex]
+
+      val threshold = nextIncomeStep.pointsThreshold
+      if (team.victoryPoints <= threshold) {
+        team.incomeStep = nextIncomeStepIndex
+        team.income = nextIncomeStep.income
+
+        val messageTranslationKey = nextIncomeStep.messages.random()
+        val message = Component.translatable(messageTranslationKey,
+          Component.literal(team.displayName).withStyle(team.color))
+        this.server.playerList.players.forEach { it.sendSystemMessage(message) }
+      }
+    }
   }
 
   fun tick() {
