@@ -443,8 +443,8 @@ class KKGame {
     }
 
     val overworld = this.server.overworld()
-    overworld.dayTime = 13400
-    overworld.setWeatherParameters(0, Int.MAX_VALUE, true, false)
+    overworld.dayTime = 13750
+    overworld.setWeatherParameters(0, Int.MAX_VALUE, false, false)
 
     this.doNetworkSync(force = true)
 
