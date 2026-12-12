@@ -273,7 +273,14 @@ object ShopProductGivers {
     "blu43b" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "blu_43_mine")),
     "tm62" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "tm_62")),
     "ptkm1r" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "ptkm_1r")),
-    "c4" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "c4_bomb")),
+
+    "c4" to ItemShopProductGiver(
+      ResourceLocation.fromNamespaceAndPath("superbwarfare", "c4_bomb"),
+      CompoundTag().apply {
+        putByte("Control", 1)
+      }
+    ),
+
     "detonator" to ItemShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "detonator")),
 
     "sodayo" to VehicleShopProductGiver(ResourceLocation.fromNamespaceAndPath("superbwarfare", "sodayo_pick_up")),
